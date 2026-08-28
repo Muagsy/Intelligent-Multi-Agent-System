@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Cumulative experimental variants. Status labels describe the current
+implementation, not final empirical evidence.}
+\label{tab:variants}
+\begin{tabular}{p{0.11\textwidth}p{0.49\textwidth}p{0.27\textwidth}}
+\hline
+Variant & Components & Purpose \\
+\hline
+P0 & CatRAG-style dense + category graph & Direct predecessor baseline \\
+M0 & Filtered BM25 + dense BGE-M3 + RRF & Strong non-graph baseline \\
+M1 & M0 + Neo4j GraphRAG & Isolate graph contribution \\
+M2 & M1 + orchestrator and four lane agents & Isolate routing/workflow \\
+M3 & M2 + evidence-quality and coverage assessment & Isolate evidence awareness \\
+M4 & M3 + coverage-aware retry and triple retrieval & Full agentic system \\
+\hline
+\end{tabular}
+\end{table}

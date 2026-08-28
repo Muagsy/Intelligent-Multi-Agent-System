@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Evidence-Aware Agentic GraphRAG",
+    "subtitle": "Retrieval-first architecture with conditional specialist agents",
+    "output": "evidence_aware_agentic_graphrag.html",
+    "viewBox": [1760, 1040]
+  },
+  "components": [
+    { "id": "user", "type": "external", "label": "User Query", "sublabel": "Vietnamese / English", "pos": [40, 370], "size": [130, 64] },
+    { "id": "router", "type": "backend", "label": "Lane Router", "sublabel": "classify + ambiguity gate", "pos": [220, 370], "size": [150, 64], "tag": "low-cost" },
+    { "id": "lane", "type": "security", "label": "Selected Lane", "sublabel": "scope + governance filter", "pos": [420, 370], "size": [160, 64] },
+
+    { "id": "dense", "type": "database", "label": "Dense Retrieval", "sublabel": "Qdrant embeddings", "pos": [650, 170], "size": [160, 64], "tag": "Top-k" },
+    { "id": "sparse", "type": "database", "label": "LG-BM25F", "sublabel": "lane-local field-aware", "pos": [650, 370], "size": [160, 64], "tag": "Top-k" },
+    { "id": "graph", "type": "database", "label": "Graph Retrieval", "sublabel": "Neo4j entity/path/subgraph", "pos": [650, 570], "size": [160, 64], "tag": "Top-k" },
+
+    { "id": "fusion", "type": "messagebus", "label": "Evidence Fusion", "sublabel": "union + deduplicate + RRF", "pos": [880, 370], "size": [170, 64] },
+    { "id": "rerank", "type": "backend", "label": "Evidence Reranker", "sublabel": "quality + soft tie-break", "pos": [1110, 370], "size": [180, 64] },
+    { "id": "gate", "type": "security", "label": "Action Gate", "sublabel": "coverage + sufficiency", "pos": [1350, 370], "size": [160, 64], "tag": "conditional" },
+
+    { "id": "clarify", "type": "frontend", "label": "Clarification", "sublabel": "ask for missing intent/input", "pos": [1325, 130], "size": [210, 64] },
+    { "id": "agent", "type": "backend", "label": "Specialist Agent", "sublabel": "bounded workflow by lane", "pos": [1325, 590], "size": [210, 68], "tag": "on demand" },
+    { "id": "tools", "type": "external", "label": "Typed Tools", "sublabel": "DB / API / calculator / web", "pos": [1325, 785], "size": [210, 64] },
+    { "id": "memory", "type": "database", "label": "Agent State", "sublabel": "namespaced memory + trace", "pos": [1060, 785], "size": [190, 64] },
+
+    { "id": "generator", "type": "backend", "label": "Grounded Generator", "sublabel": "evidence + tool results", "pos": [1580, 370], "size": [150, 64] },
+    { "id": "validator", "type": "security", "label": "Citation Guard", "sublabel": "claim-evidence validation", "pos": [1580, 540], "size": [150, 64] },
+    { "id": "reply", "type": "frontend", "label": "Grounded Reply", "sublabel": "answer / citation / abstain", "pos": [1580, 710], "size": [150, 64] },
+
+    { "id": "postgres", "type": "database", "label": "PostgreSQL", "sublabel": "documents + versions + facts", "pos": [390, 830], "size": [180, 64] },
+    { "id": "r2", "type": "cloud", "label": "Cloudflare R2", "sublabel": "original document assets", "pos": [630, 830], "size": [180, 64] },
+    { "id": "ingestion", "type": "backend", "label": "Governed Ingestion", "sublabel": "parse + chunk + validate", "pos": [150, 830], "size": [180, 64] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "LANE-SCOPED KNOWLEDGE INDEX", "wraps": ["dense", "sparse", "graph"] },
+    { "kind": "security-group", "label": "AGENT-ON-DEMAND EXECUTION", "wraps": ["agent", "tools", "memory"] },
+    { "kind": "region", "label": "EVIDENCE GOVERNANCE AND STORAGE", "wraps": ["ingestion", "postgres", "r2"] }
+  ],
+  "connections": [
+    { "from": "user", "to": "router", "variant": "emphasis" },
+    { "from": "router", "to": "lane", "variant": "emphasis" },
+    { "from": "router", "to": "clarify", "label": "ambiguous", "variant": "security", "fromSide": "top", "toSide": "left", "route": "orthogonal-v" },
+    { "from": "clarify", "to": "user", "label": "question", "variant": "security", "fromSide": "left", "toSide": "top", "route": "orthogonal-h" },
+
+    { "from": "lane", "to": "dense", "variant": "emphasis", "fromSide": "right", "toSide": "left", "route": "orthogonal-h" },
+    { "from": "lane", "to": "sparse", "variant": "emphasis" },
+    { "from": "lane", "to": "graph", "variant": "emphasis", "fromSide": "right", "toSide": "left", "route": "orthogonal-h" },
+    { "from": "dense", "to": "fusion", "fromSide": "right", "toSide": "left", "route": "orthogonal-h" },
+    { "from": "sparse", "to": "fusion" },
+    { "from": "graph", "to": "fusion", "fromSide": "right", "toSide": "left", "route": "orthogonal-h" },
+    { "from": "fusion", "to": "rerank", "variant": "emphasis" },
+    { "from": "rerank", "to": "gate", "variant": "emphasis" },
+
+    { "from": "gate", "to": "generator", "label": "sufficient", "variant": "emphasis" },
+    { "from": "gate", "to": "clarify", "label": "missing input", "variant": "security", "fromSide": "top", "toSide": "bottom" },
+    { "from": "gate", "to": "agent", "label": "tool / deeper search", "variant": "dashed", "fromSide": "bottom", "toSide": "top", "labelAt": [1430, 510] },
+    { "from": "agent", "to": "tools", "label": "allowlisted call", "variant": "dashed", "fromSide": "bottom", "toSide": "top", "labelAt": [1430, 720] },
+    { "from": "tools", "to": "agent", "label": "structured result", "variant": "dashed", "fromSide": "left", "toSide": "left", "route": "orthogonal-h" },
+    { "from": "memory", "to": "agent", "label": "bounded context", "variant": "dashed", "fromSide": "top", "toSide": "left", "route": "orthogonal-v" },
+    { "from": "agent", "to": "generator", "label": "evidence package", "variant": "emphasis", "fromSide": "right", "toSide": "bottom", "route": "orthogonal-h" },
+    { "from": "agent", "to": "graph", "label": "bounded retry", "variant": "dashed", "fromSide": "left", "toSide": "bottom", "route": "orthogonal-h" },
+
+    { "from": "generator", "to": "validator", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "from": "validator", "to": "reply", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+
+    { "from": "r2", "to": "ingestion", "label": "source asset", "variant": "dashed", "fromSide": "bottom", "toSide": "bottom", "via": [[720, 940], [240, 940]], "labelAt": [480, 940] },
+    { "from": "ingestion", "to": "postgres", "variant": "security" },
+    { "from": "postgres", "to": "dense", "label": "project", "variant": "dashed", "fromSide": "top", "toSide": "bottom", "route": "orthogonal-v" },
+    { "from": "postgres", "to": "sparse", "label": "project", "variant": "dashed", "fromSide": "top", "toSide": "bottom", "route": "orthogonal-v" },
+    { "from": "postgres", "to": "graph", "label": "validated facts", "variant": "dashed", "fromSide": "top", "toSide": "bottom", "route": "orthogonal-v" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Routine queries", "items": ["Retrieval and generation bypass the agent", "Lane scope applies to dense, sparse, and graph evidence"] },
+    { "dot": "amber", "title": "Conditional agency", "items": ["Agents run only for tools, missing facts, or bounded retries", "All actions are allowlisted and traced"] },
+    { "dot": "rose", "title": "Evidence safety", "items": ["Governance is a hard admission filter", "Citation guard supports answer or abstention"] }
+  ]
+}

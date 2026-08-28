@@ -1,0 +1,112 @@
+\section{Experimental Setup}
+\label{sec:experiments}
+
+\subsection{Corpus and Benchmark Construction}
+Report document, version, chunk, category, organization, and validated-fact
+counts after the final ingest. People verify every question in both languages.
+The test set is balanced by category; each question has a date, source document,
+and required facts. Draft questions are development data and must not enter
+paper results.
+All corpus statistics are generated from one frozen database snapshot so that
+the narrative, tables, retrieval indices, and graph projection cannot report
+different counts.
+
+Two frozen CT239H test files are reserved for evaluation: 100 retrieval
+questions with document/version and answer-span relevance labels, and 50
+end-to-end questions with reference facts and expected behavior. The latter
+contains 40 answerable and 10 unanswerable cases. Neither file is used to select
+BM25 parameters, field weights, prompts, or fusion depth. The existing draft
+question queue is development-only. Because the current frozen files are
+Vietnamese, an independently human-verified English split is required before
+claiming bilingual empirical superiority.
+
+\begin{table}[t]
+\centering
+\caption{Final corpus and benchmark statistics. Dashes denote values that must
+be generated from the frozen database snapshot before submission.}
+\label{tab:dataset}
+\begin{tabular}{lr}
+\hline
+Item & Count \\
+\hline
+Approved documents & -- \\
+Chunks & -- \\
+Validated graph facts & -- \\
+Categories & -- \\
+Vietnamese questions & -- \\
+English questions & -- \\
+Frozen retrieval questions & 100 \\
+Frozen end-to-end questions & 50 \\
+Unanswerable end-to-end questions & 10 \\
+Multi-hop questions & -- \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Baselines and Ablations}
+Evaluate BM25-only, dense-only, hybrid RRF, graph-only, and M0--M4. We also
+reproduce a CatRAG baseline with dense retrieval and category graph
+search~\cite{ma2025rebot}. The component ablations are: no graph, no
+reranker, no soft tie-break, full-text seed
+only, expanded graph only, no evidence-quality scoring, and no coverage retry.
+Use identical governance filters and candidate budgets where applicable.
+
+\begin{table}[t]
+\centering
+\caption{Required lexical ablation. Each row adds exactly one design choice;
+test questions remain untouched during model selection.}
+\label{tab:bm25-ablation}
+\begin{tabular}{p{0.10\textwidth}p{0.50\textwidth}p{0.27\textwidth}}
+\hline
+ID & Lexical variant & Isolated factor \\
+\hline
+B0 & Default global BM25 & Reference implementation \\
+B1 & B0 with development-tuned $k_1,b$ & Parameter tuning only \\
+B2 & B1 with $\mathcal{A}_\lambda(q)$ & Hard admission \\
+B3 & B2 with $\widetilde f_\lambda$, $\alpha_j$, and $b_j$ & Combine, then saturate \\
+B4 & B3 with $\mathrm{IDF}_\lambda$ and $\overline L_{j,\lambda}$ & Lane-local statistics \\
+\hline
+\end{tabular}
+\end{table}
+
+B0--B4 are evaluated as lexical-only retrievers. The winning development
+configuration is then evaluated in dense RRF and triple-retrieval pipelines.
+Main results use the lane predicted by the runtime router. An oracle-lane run is
+reported only as a diagnostic upper bound, never as the main system score.
+Global parameters are selected by a prespecified development grid; no test-set
+retuning or per-lane supervised tuning is allowed.
+
+For a fair predecessor comparison, CatRAG-style retrieval uses the same frozen
+corpus, embedding model, candidate budget, generator, and evaluation questions
+as \system. Only routing and retrieval differ. The predecessor's reported F1
+score is not reused as an answer-quality baseline because its task definition
+and evaluation protocol differ.
+
+\subsection{Metrics}
+Retrieval metrics include Hits@$k$, Recall@$k$, MRR, and nDCG@$k$. Graph
+diagnostics include seed precision, expansion precision, entity-path hit rate,
+and noise amplification rate. Agent evaluation includes routing/category
+accuracy, evidence coverage, citation precision/recall, reference-answer token
+F1, tool precision/recall, unauthorized-tool rate, success rate, latency, and
+token cost. Report results by language, category, and question complexity with
+confidence intervals or paired bootstrap tests.
+For B0--B4, report per-query deltas in Hits@1, Recall@3, MRR@10, nDCG@10, and
+latency, with 95\% paired-bootstrap confidence intervals. Also report results by
+query type, especially exact identifiers, tables, semantic paraphrases, and
+temporal questions. The claim is accepted only if B4 improves B1 and B2 on the
+frozen test without an unacceptable latency regression.
+
+Answer correctness is evaluated separately from intent classification. A high
+routing F1 score is therefore not interpreted as evidence that an answer is
+correct, complete, current, or citation-grounded.
+
+\subsection{Reproducibility}
+Record model identifiers, prompts, embedding dimension, index configuration,
+RRF depth, reranker weights, graph path weights, random seeds, hardware, and
+software versions. Preserve per-query ranks, raw source scores, graph reasons,
+trace IDs, failures, and ablation identifiers. Exclude gold category and
+temporal labels from agent inputs.
+For every lexical run, additionally record tokenizer, accent folding, stopword
+set, $k_1$, all $b_j$ and $\alpha_j$, lane document counts, $N_\lambda$,
+$n_\lambda(w)$, average field lengths, index checksum, predicted lane, and
+query-level ranked chunk IDs.

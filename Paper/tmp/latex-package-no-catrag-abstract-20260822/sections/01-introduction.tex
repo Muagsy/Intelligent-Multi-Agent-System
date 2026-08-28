@@ -1,0 +1,57 @@
+\section{Introduction}
+\label{sec:introduction}
+
+University policies and procedures are distributed across regulations,
+notices, forms, organizational websites, and document versions. Vietnamese
+student questions also mix abbreviations, course codes, administrative terms,
+and English paraphrases. In this setting, a fluent but outdated or weakly
+sourced answer may have academic or financial consequences.
+
+Dense retrieval supports semantic matching but may miss exact identifiers;
+lexical retrieval provides exact matching but is weaker for paraphrases and
+cross-lingual questions. Knowledge graphs can expose document, organizational,
+and validated-entity relations, while agent workflows can select deterministic
+tools and retry when evidence is incomplete. These capabilities also introduce
+noise, routing error, latency, and reproducibility risks.
+
+Prior retrieval-augmented generation (RAG) work often emphasizes relevance
+without jointly enforcing authority, temporal validity, evidence coverage, and
+typed computation. It is also unclear when graph expansion adds new evidence
+rather than amplifying a noisy lexical seed. We therefore study the following
+questions:
+
+The closest institutional predecessor is REBot~\cite{ma2025rebot}. Its CatRAG
+retriever combines dense retrieval with a graph
+partitioned by predicted regulation category and demonstrated the feasibility
+of CTU regulation advising. It does not, however, isolate lexical, vector, and
+graph contributions; enforce document-version validity; require reviewed graph
+facts; or evaluate citations, typed tools, and agent workflows. These gaps
+motivate a new system rather than a rebranding of CatRAG.
+
+\begin{itemize}
+  \item \textbf{RQ1:} Does lane-aware, field-aware, governed BM25 outperform
+  default or globally tuned BM25, and does its fusion with dense retrieval
+  improve Vietnamese and English administrative retrieval?
+  \item \textbf{RQ2:} When does provenance-preserving graph expansion improve
+  recall and multi-hop retrieval beyond hybrid RAG?
+  \item \textbf{RQ3:} Do evidence reranking and quality scoring improve
+  top-ranked support and citation correctness?
+  \item \textbf{RQ4:} Does specialist routing with coverage-aware retry improve
+  answer completeness and faithfulness?
+  \item \textbf{RQ5:} What latency and token-cost overhead does each component
+  introduce?
+\end{itemize}
+
+Our contributions are: (1) a governed architecture separating
+authoritative records from rebuildable retrieval projections; (2) a
+lane-aware governed BM25 formulation combining lane-specific corpus statistics,
+field-sensitive saturation, and hard metadata validity constraints; (3)
+explicit specialist-lane routing followed by concurrent lexical, dense, and
+query-aware graph retrieval under a shared scope and provenance-preserving fusion;
+(4) deterministic entity linking with bounded neighbourhood and path retrieval,
+whose gain is measured separately from full-text graph seeding; (5) four
+specialist agents with typed tools, bounded memory, and traceable workflows;
+and (6) a bilingual, time-aware evaluation against CatRAG-style retrieval with
+cumulative and component
+ablations. Sections~\ref{sec:related}--\ref{sec:conclusion} develop and evaluate
+these contributions.

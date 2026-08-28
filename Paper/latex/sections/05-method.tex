@@ -1,0 +1,202 @@
+\section{Retrieval and Agent Method}
+\label{sec:method}
+
+\subsection{Lane Routing and Retrieval Scope}
+Let $\lambda\in\mathcal{R}$ denote one of the four specialist retrieval lanes;
+$\ell$ remains reserved for query language as defined in
+Section~\ref{sec:problem}. After bounded ambiguity resolution, the router
+predicts $\hat{\lambda}$ and constructs a shared filter
+$\Phi_{\hat{\lambda}}$ over category, audience, organization, publication
+state, and effective date. The same $\Phi_{\hat{\lambda}}$ is applied to all
+retrieval projections. Consequently, observed differences among lexical,
+dense, and graph results reflect retrieval behavior rather than inconsistent
+metadata scopes. The lane also selects an enforceable tool allow-list.
+
+\subsection{Standard BM25 and the Proposed BM25F-Inspired Variant}
+For query $q$ and chunk $e$, the standard BM25 baseline uses
+\begin{equation}
+s_{\mathrm{BM25}}(q,e)=\sum_{w\in q}\mathrm{IDF}(w)
+\frac{f(w,e)(k_1+1)}{f(w,e)+k_1(1-b+b|e|/\overline{|e|})}.
+\end{equation}
+
+We propose lane-aware governed BM25F-inspired retrieval (LG-BM25F). Let
+$E_{\lambda}$ be the frozen corpus projection for lane $\lambda$ and define the
+admissible candidate set
+\begin{equation}
+\mathcal{A}_{\lambda}(q)=
+\{e\in E_{\lambda}:G(e,q)=1\}.
+\label{eq:admissible-set}
+\end{equation}
+Governance is operationally enforced as this hard pre-retrieval or
+candidate-admission filter. It is not a soft relevance feature: evidence with
+$G(e,q)=0$ never enters the ranking set.
+
+Let $\mathcal{F}=\{\text{identifier},\text{title},\text{heading},\text{body}\}$,
+$f(w,e_j)$ be the frequency of term $w$ in field $j$, and
+$\overline{L}_{j,\lambda}$ be the mean length of field $j$ in
+$E_{\lambda}$. We first normalize and combine field evidence,
+\begin{equation}
+\widetilde{f}_{\lambda}(w,e)=
+\sum_{j\in\mathcal{F}}\alpha_j
+\frac{f(w,e_j)}
+{1-b_j+b_j|e_j|/\overline{L}_{j,\lambda}},
+\label{eq:field-tf}
+\end{equation}
+and then apply term-frequency saturation once,
+\begin{equation}
+s_{\mathrm{LGF}}(q,e\mid\lambda)=
+\sum_{w\in q}\mathrm{IDF}_{\lambda}(w)
+\frac{(k_1+1)\widetilde{f}_{\lambda}(w,e)}
+{k_1+\widetilde{f}_{\lambda}(w,e)},
+\quad e\in\mathcal{A}_{\lambda}(q).
+\label{eq:lgbm25f}
+\end{equation}
+For the frozen lane index,
+\begin{equation}
+\mathrm{IDF}_{\lambda}(w)=
+\log\left(1+\frac{N_{\lambda}-n_{\lambda}(w)+0.5}
+{n_{\lambda}(w)+0.5}\right),
+\end{equation}
+where $N_{\lambda}=|E_{\lambda}|$ and $n_{\lambda}(w)$ is the number of lane
+chunks containing $w$. Thus dynamic temporal and audience constraints affect
+candidate admission, not the reproducible lane IDF statistics. The field
+weights satisfy $\alpha_j\geq0$, and $0\leq b_j\leq1$. Course codes and document
+identifiers are indexed as a separate field rather than receiving an
+undocumented post-hoc boost. Global $k_1$, $\alpha_j$, and $b_j$ values are
+selected on development questions only and frozen before testing. Lane-local
+IDF and length statistics are unsupervised corpus statistics, not parameters
+fitted to test labels.
+
+The ablation in Section~\ref{sec:experiments} separates default BM25, global
+parameter tuning, governance filtering, field weighting, and lane-local
+statistics. LG-BM25F is treated as a supported contribution only if it improves
+the untouched test set with paired uncertainty estimates; parameter tuning
+alone is never reported as the contribution.
+
+\subsection{Dense Retrieval}
+Dense retrieval embeds $q$ and $e$ with BGE-M3 and uses cosine similarity,
+\begin{equation}
+s_{\mathrm{dense}}(q,e)=
+\frac{\mathbf{v}_q^\top\mathbf{v}_e}
+{\lVert\mathbf{v}_q\rVert\lVert\mathbf{v}_e\rVert}.
+\end{equation}
+LG-BM25F and dense retrieval both apply $\Phi_{\hat{\lambda}}$.
+
+\subsection{Graph Retrieval}
+The agent first constructs a bounded resolved query: only an ambiguous
+follow-up inherits one recent user turn. If the resolved request still lacks a
+concrete domain object or scope, the workflow asks a domain-specific
+clarification question and executes no retriever. A deterministic linker then matches
+exact identifiers, normalized labels, and aliases to validated graph entities.
+One linked entity triggers neighbourhood retrieval. Two or more linked entities
+trigger one- and two-fact path search, and the supporting chunks of the best
+paths form a query-specific evidence subgraph. If no entity evidence is found,
+Neo4j full-text search supplies internal seeds for expansion to adjacent chunks,
+shared organizations, and shared validated entities. The fallback path scores
+are
+\begin{equation}
+s_g(e)=
+\begin{cases}
+s_{\mathrm{lex}}(e_s)\frac{0.65}{1+|i_e-i_s|}, & \text{adjacent context},\\
+0.20s_{\mathrm{lex}}(e_s), & \text{shared organization},\\
+0.75s_{\mathrm{lex}}(e_s), & \text{shared validated entity}.
+\end{cases}
+\label{eq:graphscore}
+\end{equation}
+Full-text seeds are internal traversal entry points and are not returned as
+graph evidence. The evaluation separately reports seed precision and
+expanded-node precision because noisy lexical seeds can still amplify graph
+noise. Graph contribution therefore contains only expanded nodes with an
+explicit adjacency, organization, or validated-entity path.
+
+For linked entity $v$ and fact $f$, neighbourhood evidence is scored as
+\begin{equation}
+s_{N}(e)=c(v)c(f)w_{p},
+\end{equation}
+where $c(v)$ is linking confidence, $c(f)$ is reviewed extraction confidence,
+and $w_p$ rewards a predicate matching the query intent. For a bounded path $p$
+between linked endpoints $v_s$ and $v_t$, the path score is
+\begin{equation}
+s_{P}(p)=c(v_s)c(v_t)\min_{f\in p}c(f)w_p w_h,
+\end{equation}
+with $w_h=0.95$ for one fact and $w_h=0.75$ for two facts. Arbitrary
+LLM-generated Cypher and unbounded traversal are excluded.
+
+\subsection{Governed Construction and Query Procedures}
+The construction procedure differs from a category-only knowledge graph by
+keeping review state and temporal provenance in the authoritative store.
+
+\subsubsection{Algorithm 1: Governed Evidence-Graph Construction.}
+\begin{enumerate}
+  \item Store the source object and create a document version in PostgreSQL.
+  \item Parse, normalize, and chunk the version; attach category, organization,
+  audience, and effective-date metadata.
+  \item Build lane-local identifier, title, heading, and body sparse
+  projections for LG-BM25F, together with the BGE-M3 dense projection.
+  \item Extract entity/fact candidates with source-chunk provenance.
+  \item Require human validation before projecting facts to Neo4j.
+  \item Reconcile deleted or superseded nodes and record the ingestion trace.
+\end{enumerate}
+
+\subsubsection{Algorithm 2: Evidence-Aware Agent Query.}
+\begin{enumerate}
+  \item Resolve at most one bounded prior user turn; clarify if scope remains
+  ambiguous.
+  \item Select one specialist lane; construct $\Phi_{\hat{\lambda}}$; enforce its
+  tool allow-list and memory namespace.
+  \item Run LG-BM25F, dense, and query-aware graph retrieval concurrently under
+  $\Phi_{\hat{\lambda}}$.
+  \item Normalize candidates, union, deduplicate by chunk ID, and fuse with
+  RRF; hydrate and govern each candidate before reranking and quality scoring.
+  \item If required-fact coverage is insufficient, retry within budget or
+  abstain.
+  \item Execute evidence-bound typed tools when required. Add only successful
+  tool outputs to the bounded synthesis context, generate an answer, and reject
+  unknown or unsupported citations.
+\end{enumerate}
+
+\subsection{Complexity and Boundedness}
+For $N$ chunks of embedding dimension $d$, construction requires
+$O(Nd)$ vector storage plus $O(|\mathcal{V}|+|\mathcal{E}|)$ graph storage;
+fact extraction cost is reported separately because it depends on the selected
+model and review workflow. At query time, retrieval cost is the maximum of the
+three concurrently executed lanes rather than their sum, followed by
+$O(K\log K)$ deterministic fusion/reranking for a bounded union of $K$
+candidates. Graph traversal is bounded to two reviewed fact edges and cannot
+expand an arbitrary variable-length path.
+
+\subsection{Fusion, Reranking, and Tie-Breaking}
+Results are normalized to evidence candidates and deduplicated by chunk ID.
+Because source scores have incompatible scales, ranks are combined using
+\begin{equation}
+s_{\mathrm{RRF}}(e)=\sum_{r\in\{b,d,g\}:e\in r}
+\frac{1}{k+\operatorname{rank}_r(e)},\qquad k=60.
+\label{eq:rrf}
+\end{equation}
+The deterministic reranker is
+\begin{equation}
+s_R=0.55R_{content}+0.25R_{heading}+0.10I_{exact}+0.10C_{sources},
+\end{equation}
+followed by a deterministic tie-break using source agreement, best source rank,
+heading overlap, document key, and chunk UUID.
+
+\subsection{Evidence Quality and Coverage}
+For M3--M4, evidence quality is
+\begin{equation}
+Q(e)=0.35R+0.20A+0.15F+0.20P+0.10K,
+\end{equation}
+where $R,A,F,P,K$ denote relevance, authority, freshness, provenance, and
+consistency. Given required facts $\mathcal{F}_q$ and supported facts
+$\mathcal{S}_q$, coverage is
+\begin{equation}
+\operatorname{Cov}(q)=
+\frac{|\mathcal{F}_q\cap\mathcal{S}_q|}{|\mathcal{F}_q|}.
+\end{equation}
+Insufficient coverage triggers a bounded retry or a grounded abstention.
+
+\subsection{Typed Tools, Memory, and Citation Validation}
+Calculation tools implement CTU GPA, course-grade, and tuition formulas using
+validated decimal inputs and mandatory evidence IDs. Shared conversation memory
+is bounded; lane state is namespaced by thread and agent; immutable run traces
+are keyed by run ID. Generated claims must cite known evidence IDs, and the
+runtime rejects unknown, uncited, or lexically unsupported citations.

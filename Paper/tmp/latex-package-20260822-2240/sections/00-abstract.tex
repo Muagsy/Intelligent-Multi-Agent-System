@@ -1,0 +1,24 @@
+\begin{abstract}
+University administrative question answering requires more than semantic
+similarity: answers must respect document validity, organizational authority,
+temporal scope, and exact procedural or numerical rules. We present
+\system, a bilingual Vietnamese--English framework that first assigns each
+well-specified request to a specialist lane, then executes lane-scoped BM25,
+dense, and provenance-preserving graph retrieval in parallel. Reciprocal-rank
+fusion, governed evidence reranking, and deterministic tie-breaking produce a
+traceable top-$k$ evidence set for specialist agents with typed tools and
+bounded memory.
+PostgreSQL acts as the authoritative store, while Qdrant and Neo4j are
+rebuildable retrieval projections. Every retrieved candidate is revalidated
+against approval, publication, category, audience, and effective-date
+constraints before generation. Unlike category-guided CatRAG, the framework
+uses exact entity linking, bounded fact paths, explicit version governance, and
+claim-linked evidence identifiers. We define a reproducible evaluation against
+BM25, dense RAG, hybrid RAG, and CatRAG-style retrieval. Component ablations
+isolate lexical, dense, graph, reranking, evidence-quality, agent routing,
+clarification, and coverage-aware control. Final effect estimates are reported
+only after the bilingual benchmark and graph facts are human verified.
+
+\keywords{Retrieval-augmented generation \and GraphRAG \and agentic AI
+\and evidence provenance \and bilingual question answering}
+\end{abstract}

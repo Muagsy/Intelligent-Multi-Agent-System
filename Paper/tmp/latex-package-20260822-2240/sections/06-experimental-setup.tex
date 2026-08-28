@@ -1,0 +1,66 @@
+\section{Experimental Setup}
+\label{sec:experiments}
+
+\subsection{Corpus and Benchmark Construction}
+Report document, version, chunk, category, organization, and validated-fact
+counts after the final ingest. People verify every question in both languages.
+The test set is balanced by category; each question has a date, source document,
+and required facts. Draft questions are development data and must not enter
+paper results.
+All corpus statistics are generated from one frozen database snapshot so that
+the narrative, tables, retrieval indices, and graph projection cannot report
+different counts.
+
+\begin{table}[t]
+\centering
+\caption{Final corpus and benchmark statistics. Dashes denote values that must
+be generated from the frozen database snapshot before submission.}
+\label{tab:dataset}
+\begin{tabular}{lr}
+\hline
+Item & Count \\
+\hline
+Approved documents & -- \\
+Chunks & -- \\
+Validated graph facts & -- \\
+Categories & -- \\
+Vietnamese questions & -- \\
+English questions & -- \\
+Multi-hop questions & -- \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Baselines and Ablations}
+Evaluate BM25-only, dense-only, hybrid RRF, graph-only, and M0--M4. We also
+reproduce a CatRAG baseline with dense retrieval and category graph
+search~\cite{ma2025rebot}. The component ablations are: no graph, no
+reranker, no soft tie-break, full-text seed
+only, expanded graph only, no evidence-quality scoring, and no coverage retry.
+Use identical governance filters and candidate budgets where applicable.
+
+For a fair predecessor comparison, CatRAG-style retrieval uses the same frozen
+corpus, embedding model, candidate budget, generator, and evaluation questions
+as \system. Only routing and retrieval differ. The predecessor's reported F1
+score is not reused as an answer-quality baseline because its task definition
+and evaluation protocol differ.
+
+\subsection{Metrics}
+Retrieval metrics include Hits@$k$, Recall@$k$, MRR, and nDCG@$k$. Graph
+diagnostics include seed precision, expansion precision, entity-path hit rate,
+and noise amplification rate. Agent evaluation includes routing/category
+accuracy, evidence coverage, citation precision/recall, reference-answer token
+F1, tool precision/recall, unauthorized-tool rate, success rate, latency, and
+token cost. Report results by language, category, and question complexity with
+confidence intervals or paired bootstrap tests.
+
+Answer correctness is evaluated separately from intent classification. A high
+routing F1 score is therefore not interpreted as evidence that an answer is
+correct, complete, current, or citation-grounded.
+
+\subsection{Reproducibility}
+Record model identifiers, prompts, embedding dimension, index configuration,
+RRF depth, reranker weights, graph path weights, random seeds, hardware, and
+software versions. Preserve per-query ranks, raw source scores, graph reasons,
+trace IDs, failures, and ablation identifiers. Exclude gold category and
+temporal labels from agent inputs.

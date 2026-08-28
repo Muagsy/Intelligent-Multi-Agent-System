@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Evidence-Aware Agentic GraphRAG",
+    "subtitle": "Two-stage bounded agency with immutable lane scope",
+    "output": "two_stage_bounded_agent_architecture.html",
+    "viewBox": [2040, 1080]
+  },
+  "components": [
+    { "id": "user", "type": "external", "label": "User Query", "sublabel": "Vietnamese / English", "pos": [30, 390], "size": [125, 64] },
+    { "id": "classifier", "type": "backend", "label": "LLM Classifier", "sublabel": "lane + confidence", "pos": [195, 390], "size": [145, 64] },
+    { "id": "guard", "type": "security", "label": "Routing Guard", "sublabel": "lock allowed_lanes", "pos": [380, 390], "size": [145, 64], "tag": "policy" },
+    { "id": "clarify", "type": "frontend", "label": "Clarification", "sublabel": "ask when ambiguous", "pos": [30, 150], "size": [125, 64] },
+
+    { "id": "planner", "type": "backend", "label": "Retrieval Planner Agent", "sublabel": "how to search in locked lane", "pos": [555, 388], "size": [170, 68], "tag": "Agent 1" },
+
+    { "id": "dense", "type": "database", "label": "Dense Retrieval", "sublabel": "Qdrant embeddings", "pos": [840, 180], "size": [165, 64], "tag": "Top-k" },
+    { "id": "sparse", "type": "database", "label": "LG-BM25F", "sublabel": "lane-local field-aware", "pos": [840, 390], "size": [165, 64], "tag": "Top-k" },
+    { "id": "graph", "type": "database", "label": "Graph Retrieval", "sublabel": "Neo4j entity/path/subgraph", "pos": [840, 600], "size": [165, 64], "tag": "Top-k" },
+
+    { "id": "fusion", "type": "messagebus", "label": "Evidence Fusion", "sublabel": "union + deduplicate + RRF", "pos": [1070, 390], "size": [175, 64] },
+    { "id": "rerank", "type": "backend", "label": "Evidence Reranker", "sublabel": "quality + soft tie-break", "pos": [1305, 390], "size": [185, 64] },
+    { "id": "sufficiency", "type": "security", "label": "Sufficiency Gate", "sublabel": "coverage + missing facts", "pos": [1550, 390], "size": [175, 64], "tag": "decision" },
+
+    { "id": "execution", "type": "backend", "label": "Execution Agent", "sublabel": "fill gaps under lane policy", "pos": [1530, 620], "size": [215, 68], "tag": "Agent 2 / on demand" },
+    { "id": "tools", "type": "external", "label": "Typed Tools", "sublabel": "DB / API / calculator / web", "pos": [1530, 825], "size": [215, 64] },
+    { "id": "state", "type": "database", "label": "Bounded Agent State", "sublabel": "memory + trace + budgets", "pos": [1260, 825], "size": [200, 64] },
+    { "id": "recheck", "type": "security", "label": "Evidence Recheck", "sublabel": "admit tool evidence", "pos": [1795, 622], "size": [185, 64] },
+
+    { "id": "generator", "type": "backend", "label": "Grounded Generator", "sublabel": "evidence + tool results", "pos": [1825, 390], "size": [175, 64] },
+    { "id": "citation", "type": "security", "label": "Citation Guard", "sublabel": "claim-evidence validation", "pos": [1825, 180], "size": [175, 64] },
+    { "id": "reply", "type": "frontend", "label": "Grounded Reply", "sublabel": "answer / citation / abstain", "pos": [1590, 180], "size": [175, 64] },
+
+    { "id": "ingestion", "type": "backend", "label": "Governed Ingestion", "sublabel": "parse + chunk + validate", "pos": [370, 835], "size": [185, 64] },
+    { "id": "postgres", "type": "database", "label": "PostgreSQL", "sublabel": "documents + versions + facts", "pos": [625, 835], "size": [185, 64] },
+    { "id": "r2", "type": "cloud", "label": "Cloudflare R2", "sublabel": "original document assets", "pos": [880, 835], "size": [185, 64] }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "AGENT 1 — LANE-SCOPED RETRIEVAL PLANNING", "wraps": ["planner"] },
+    { "kind": "region", "label": "LANE-SCOPED KNOWLEDGE INDEX", "wraps": ["dense", "sparse", "graph"] },
+    { "kind": "security-group", "label": "AGENT 2 — POLICY-BOUNDED EXECUTION", "wraps": ["execution", "tools", "state"] },
+    { "kind": "region", "label": "EVIDENCE GOVERNANCE AND STORAGE", "wraps": ["ingestion", "postgres", "r2"] }
+  ],
+  "connections": [
+    { "from": "user", "to": "classifier", "variant": "emphasis" },
+    { "from": "classifier", "to": "guard", "variant": "emphasis" },
+    { "from": "guard", "to": "clarify", "label": "low confidence", "variant": "security", "fromSide": "top", "toSide": "right", "via": [[452, 300], [180, 300], [180, 182]], "labelAt": [315, 300] },
+    { "from": "clarify", "to": "user", "variant": "security", "fromSide": "bottom", "toSide": "top" },
+    { "from": "guard", "to": "planner", "variant": "emphasis" },
+
+    { "from": "planner", "to": "dense", "variant": "emphasis", "fromSide": "right", "toSide": "left", "via": [[800, 422], [800, 212]] },
+    { "from": "planner", "to": "sparse", "variant": "emphasis" },
+    { "from": "planner", "to": "graph", "variant": "emphasis", "fromSide": "right", "toSide": "left", "via": [[810, 422], [810, 632]] },
+    { "from": "dense", "to": "fusion", "fromSide": "right", "toSide": "left", "route": "orthogonal-h" },
+    { "from": "sparse", "to": "fusion" },
+    { "from": "graph", "to": "fusion", "fromSide": "right", "toSide": "left", "route": "orthogonal-h" },
+    { "from": "fusion", "to": "rerank", "variant": "emphasis" },
+    { "from": "rerank", "to": "sufficiency", "variant": "emphasis" },
+
+    { "from": "sufficiency", "to": "generator", "label": "sufficient", "variant": "emphasis" },
+    { "from": "sufficiency", "to": "execution", "label": "missing facts / action", "variant": "dashed", "fromSide": "bottom", "toSide": "top", "labelAt": [1640, 540] },
+    { "from": "execution", "to": "tools", "label": "allowlisted call", "variant": "dashed", "fromSide": "bottom", "toSide": "top", "labelAt": [1640, 760] },
+    { "from": "tools", "to": "execution", "label": "structured result", "variant": "dashed", "fromSide": "right", "toSide": "right", "route": "orthogonal-h", "labelAt": [1780, 760] },
+    { "from": "state", "to": "execution", "label": "bounded context", "variant": "dashed", "fromSide": "top", "toSide": "left", "route": "orthogonal-v", "labelAt": [1420, 750] },
+    { "from": "execution", "to": "recheck", "variant": "emphasis" },
+    { "from": "recheck", "to": "generator", "label": "evidence package", "variant": "emphasis", "fromSide": "top", "toSide": "bottom", "labelAt": [1880, 540] },
+    { "from": "execution", "to": "graph", "label": "bounded retrieval retry", "variant": "dashed", "fromSide": "right", "toSide": "right", "via": [[1770, 654], [1770, 540], [1060, 540], [1060, 632]], "labelAt": [1290, 540] },
+
+    { "from": "generator", "to": "citation", "variant": "emphasis", "fromSide": "top", "toSide": "bottom" },
+    { "from": "citation", "to": "reply", "variant": "emphasis" },
+
+    { "from": "r2", "to": "ingestion", "label": "source asset", "variant": "dashed", "fromSide": "bottom", "toSide": "bottom", "via": [[970, 950], [460, 950]], "labelAt": [715, 950] },
+    { "from": "ingestion", "to": "postgres", "variant": "security" },
+    { "from": "postgres", "to": "dense", "variant": "dashed", "fromSide": "top", "toSide": "bottom", "via": [[717, 790], [820, 790], [820, 280], [922, 280]] },
+    { "from": "postgres", "to": "sparse", "label": "offline index projections", "variant": "dashed", "fromSide": "top", "toSide": "bottom", "via": [[717, 805], [830, 805], [830, 490], [922, 490]], "labelAt": [760, 805] },
+    { "from": "postgres", "to": "graph", "variant": "dashed", "fromSide": "top", "toSide": "bottom", "via": [[717, 820], [840, 820], [840, 700], [922, 700]] }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Agent 1: find how", "items": ["Receives immutable allowed_lanes from the routing guard", "Chooses dense, sparse, graph modes and search parameters only"] },
+    { "dot": "amber", "title": "Agent 2: fill gaps", "items": ["Runs only when evidence is insufficient or an action is required", "Calls allowlisted DB, API, calculator, or official-web tools"] },
+    { "dot": "rose", "title": "Lane and evidence safety", "items": ["Neither agent can directly switch lanes", "All new evidence returns through admission and citation validation"] }
+  ]
+}

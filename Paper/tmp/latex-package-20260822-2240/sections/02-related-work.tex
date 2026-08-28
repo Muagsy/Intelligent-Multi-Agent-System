@@ -1,0 +1,51 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Retrieval-Augmented Generation}
+RAG conditions generation on retrieved evidence and can improve knowledge
+access and attribution over parametric generation alone~\cite{lewis2020rag}.
+We focus on failures caused by irrelevant, obsolete, or incomplete evidence,
+rather than treating retrieval as an ungoverned context provider.
+
+\subsection{Lexical, Dense, and Hybrid Retrieval}
+BM25 remains a strong lexical baseline for exact identifiers and policy
+terminology~\cite{robertson2009bm25}. BGE-M3 provides multilingual dense and
+sparse representations~\cite{chen2024bgem3}. Reciprocal Rank Fusion (RRF)
+combines rankings without assuming calibrated score scales~\cite{cormack2009rrf}.
+
+\subsection{Knowledge Graphs and GraphRAG}
+GraphRAG uses explicit relations to retrieve connected evidence and support
+multi-hop reasoning~\cite{edge2024graphrag}. Our graph stores document versions,
+chunks, categories, organizations, and human-validated facts. We separately
+measure lexical seed quality and expansion quality to avoid attributing lexical
+gain to graph traversal.
+
+REBot introduced CatRAG for CTU academic-regulation advising
+\cite{ma2025rebot}. It routes a query to a category subgraph, combines dense
+retrieval with graph expansion, and reports classification and response-level
+metrics. Our work treats CatRAG-style category routing as a direct baseline.
+The proposed method differs by adding BM25, versioned evidence governance,
+reviewed fact projection, deterministic entity/path routing, evidence-level
+citations, typed tools, and specialist-agent control. The comparison is designed
+to measure these additions instead of assuming they improve quality.
+
+\subsection{Agentic RAG and Tool Use}
+Reasoning-and-acting methods interleave language-model decisions with external
+actions~\cite{yao2023react}. Our agents use allow-listed typed tools, bounded
+memory, deterministic coverage checks, and auditable traces.
+
+\begin{table}[t]
+\centering
+\caption{Capability comparison with the closest retrieval baselines. A check
+indicates an implemented component, not empirical superiority.}
+\label{tab:related}
+\begin{tabular}{p{2.4cm}p{1.6cm}p{2.0cm}p{4.3cm}}
+\hline
+System & Retrieval & Graph & Evidence and control \\
+\hline
+Dense RAG & Dense & None & None \\
+REBot and CatRAG~\cite{ma2025rebot} & Dense & Category graph & Category routing \\
+\system{} & BM25 and dense & Entity/path graph & Version governance, agents, tools, citations \\
+\hline
+\end{tabular}
+\end{table}

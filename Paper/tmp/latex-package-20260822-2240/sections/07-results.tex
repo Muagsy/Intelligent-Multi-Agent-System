@@ -1,0 +1,35 @@
+\section{Results}
+\label{sec:results}
+
+\input{tables/main-results}
+
+\subsection{Retrieval Effectiveness (RQ1)}
+State the strongest verified retriever, effect size, uncertainty, and behavior
+by language/category. Compare CatRAG-style retrieval under the same corpus and
+candidate budget. Do not assume hybrid fusion is superior to BM25.
+
+\subsection{Graph Contribution and Noise (RQ2)}
+Compare no-graph, full-text-seed-only, expanded-graph-only, and full graph
+variants. Report how often graph paths add a new relevant chunk and how often a
+noisy seed introduces irrelevant expanded chunks.
+
+\subsection{Evidence Ranking and Citation Quality (RQ3)}
+Report reranker and evidence-quality ablations together with citation
+precision/recall and abstention behavior.
+
+\subsection{Agent, Tool, and Coverage Results (RQ4)}
+Report lane routing, tool selection, unauthorized-tool rate, required-fact
+coverage, answer correctness, and failures by M2--M4.
+
+\subsection{Reliability--Cost Trade-off (RQ5)}
+Compare median and p95 latency, LLM calls, tokens, and external-service failures.
+
+\paragraph{Development-only observation.}
+An earlier seven-question draft smoke test over 23 documents and 350 chunks
+obtained document Recall@3 of 1.0 for BM25, dense, and hybrid retrieval. Hits@1
+was 0.714 for both BM25 and dense and 0.571 for equal-weight hybrid RRF. These
+figures are diagnostic only and must not be reported as final evidence.
+
+No improvement over REBot/CatRAG is inferred from this smoke test. Such a claim
+requires the reproduced baseline, frozen test set, paired per-query measurements,
+and a separately reported latency difference.

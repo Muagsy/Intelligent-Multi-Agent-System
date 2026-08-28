@@ -1,0 +1,28 @@
+\section{Problem Formulation}
+\label{sec:problem}
+
+Let a query be
+\begin{equation}
+q=(x,\ell,\mathcal{C},\mathcal{A},t),
+\end{equation}
+where $x$ is the question, $\ell\in\{\mathrm{vi},\mathrm{en}\}$ is the
+language, $\mathcal{C}$ is the category set, $\mathcal{A}$ is an optional
+audience constraint, and $t$ is the answer date. The corpus contains versioned
+documents $D$, chunks $E$, organizations $O$, categories $C$, entities $V$,
+and reviewed facts $F$.
+
+An evidence chunk is admissible only if
+\begin{equation}
+\begin{aligned}
+G(e,q)={}&I_{\mathrm{approved}} I_{\mathrm{published}}
+I_{\mathrm{latest}} I_{\mathrm{valid}}\\
+&I_{\mathrm{category}}(e,\mathcal{C})
+I_{\mathrm{audience}}(e,\mathcal{A})
+I_{\mathrm{effective}}(e,t)=1.
+\end{aligned}
+\label{eq:governance}
+\end{equation}
+The system must return an answer $y$ and citations $Z\subseteq E$ such that
+claims are supported by admissible evidence or by deterministic tool outputs
+bound to that evidence. When required facts are not sufficiently covered, the
+system retries within budget or abstains.

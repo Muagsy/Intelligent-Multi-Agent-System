@@ -1,0 +1,21 @@
+\section{Discussion, Limitations, and Responsible Use}
+\label{sec:discussion}
+
+Interpret each result against the corresponding research question. In
+particular, distinguish graph traversal gain from Neo4j full-text seed gain and
+discuss cases where BM25 remains preferable. Analyze failures caused by
+ambiguous categories, obsolete versions, missing validated facts, noisy graph
+seeds, incomplete procedures, wrong tool inputs, and unsupported citations.
+
+The current study is institution-specific, has limited English coverage, and
+depends on human review of document metadata and extracted graph facts. Lexical
+citation guards do not constitute semantic entailment. Live web evidence may
+change and therefore requires URL, fetch time, publication time, and content
+hashes. No student-specific data should be retained without explicit consent
+and an approved retention policy. The system is decision support, not a policy
+authority; high-impact answers should expose sources, dates, and uncertainty.
+
+Threats to validity include dataset leakage, oracle metadata supplied during
+evaluation, small category strata, correlated document versions, incomplete
+gold evidence, model non-determinism, and service-dependent latency. Report the
+mitigation used for each threat in the final manuscript.
