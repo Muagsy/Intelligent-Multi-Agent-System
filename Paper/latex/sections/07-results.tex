@@ -1,39 +1,116 @@
 \section{Results}
 \label{sec:results}
 
-\input{tables/main-results}
+\begin{table}[t]
+\centering
+\caption{Recorded implementation evaluations.}
+\label{tab:main-results}
+\resizebox{\linewidth}{!}{\begin{tabular}{p{4.0cm}r r p{4.0cm}}
+\hline
+Evaluation & Numerator/denominator & Result & Interpretation \\
+\hline
+Chat judge pass rate & 91/100 & 91.00\% & Latest 100-question run \\
+Chat mean judge score & -- & 81.35\% & Judge score, not exact accuracy \\
+Chat API errors & 0/100 & 0 & HTTP/API layer \\
+Tool path selection & 30/30 & 100.00\% & Three tool families \\
+Tool argument validity & 29/30 & 96.67\% & One argument mismatch \\
+Tool result correctness & 30/30 & 100.00\% & Deterministic checks \\
+Tool end-to-end cases & 29/30 & 96.67\% & Isolated sessions \\
+Reranker source hit & 80/80 & 100.00\% & Each of three variants \\
+\hline
+\end{tabular}}
+\end{table}
 
-\subsection{Retrieval Effectiveness (RQ1)}
-Report B0--B4 from Table~\ref{tab:bm25-ablation} before any hybrid result.
-Separate the gain from global $k_1,b$ tuning, governance, field sensitivity,
-and lane-local statistics. State the strongest verified retriever, paired
-effect size, uncertainty, latency, and behavior by language, category, and
-query type. Then compare its dense fusion and CatRAG-style retrieval under the
-same corpus and candidate budget. Do not assume either hybrid fusion or B4 is
-superior until the frozen test is executed.
+\subsection{Chat quality by domain}
+The latest logged run passed 25/25 exemption and social-support questions
+(100\%), 23/25 tuition questions (92\%), 20/25 student-loan questions
+(80\%), and 23/25 scholarship questions (92\%). The aggregate is therefore
+dominated by policy lookup success and does not establish equal performance
+across domains.
 
-\subsection{Graph Contribution and Noise (RQ2)}
-Compare no-graph, full-text-seed-only, expanded-graph-only, and full graph
-variants. Report how often graph paths add a new relevant chunk and how often a
-noisy seed introduces irrelevant expanded chunks.
+\subsection{Reranking and source coverage}
+The reranker A/B experiment found the expected source in the returned
+documents for all 80 RAG-active questions under plain scoring and both temporal
+tie-break tolerances. Plain scoring had the best mean expected-source rank
+(1.18), followed by tolerance 0.02 (1.24) and 0.05 (1.27). The tie-break
+changed some ordering but did not improve source-hit coverage in this test.
 
-\subsection{Evidence Ranking and Citation Quality (RQ3)}
-Report reranker and evidence-quality ablations together with citation
-precision/recall and abstention behavior.
+\subsection{Tool behavior}
+Structured tuition lookup, scholarship calculation, and tuition-reduction
+calculation all achieved 10/10 result checks. The only end-to-end failure was
+associated with argument selection in the scholarship group. The evidence
+supports using typed tools for arithmetic, while routing and argument
+generation remain the main error surface.
 
-\subsection{Agent, Tool, and Coverage Results (RQ4)}
-Report lane routing, tool selection, unauthorized-tool rate, required-fact
-coverage, answer correctness, and failures by M2--M4.
+\subsection{Planned retrieval and RAGAS evaluation}
+Table~\ref{tab:planned-metrics} defines the additional experiment requested
+for the next run. Values are intentionally left as pending measurements; no
+comparison is inferred before all configurations use the same labelled queries.
+\begin{table}[t]
+\centering
+\caption{Planned retrieval metrics for the next controlled run.}
+\label{tab:planned-metrics}
+{\small\begin{tabular}{lccc}
+\hline
+Configuration & P@5 & Recall@5 & MRR \\
+\hline
+`dense\_only` & pending & pending & pending \\
+`sparse\_only` & pending & pending & pending \\
+`hybrid\_rrf` & pending & pending & pending \\
+`hybrid\_rrf\_rerank` & pending & pending & pending \\
+\hline
+\end{tabular}}
+\end{table}
 
-\subsection{Reliability--Cost Trade-off (RQ5)}
-Compare median and p95 latency, LLM calls, tokens, and external-service failures.
+The corresponding answer-quality table is:
+\begin{table}[t]
+\centering
+\caption{Planned RAGAS answer-quality metrics; all values are pending.}
+\label{tab:planned-answer-metrics}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{p{2.2cm}p{2.2cm}p{2.2cm}p{2.2cm}p{2.2cm}}
+\hline
+Configuration & \shortstack{Answer\\Relevance} & \shortstack{Context\\Recall} & \shortstack{Context\\Precision} & \shortstack{Answer\\Correctness} \\
+\hline
+Dense-only & pending & pending & pending & pending \\
+Sparse-only (BM25) & pending & pending & pending & pending \\
+Hybrid RRF & pending & pending & pending & pending \\
+Hybrid RRF + reranker & pending & pending & pending & pending \\
+\hline
+\end{tabular}}
+\end{table}
 
-\paragraph{Development-only observation.}
-An earlier seven-question draft smoke test over 23 documents and 350 chunks
-obtained document Recall@3 of 1.0 for BM25, dense, and hybrid retrieval. Hits@1
-was 0.714 for both BM25 and dense and 0.571 for equal-weight hybrid RRF. These
-figures are diagnostic only and must not be reported as final evidence.
+These four columns measure complementary failure modes: whether the answer
+addresses the question, whether the retrieved context covers the reference
+facts, whether relevant context is ranked early, and whether the final answer
+matches the reference answer. RAGAS scores will be reported with the judge
+model, prompt configuration, failed-case count, and per-domain sample size.
 
-No improvement over REBot/CatRAG is inferred from this smoke test. Such a claim
-requires the reproduced baseline, frozen test set, paired per-query measurements,
-and a separately reported latency difference.
+\begin{table}[t]
+\centering
+\caption{Planned graph and agent ablations; all values are pending.}
+\label{tab:planned-agent-metrics}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\hline
+Variant & Route accuracy & Tool validity & Graph/path metric & Answer metrics \\
+\hline
+`graph\_only` & n/a & pending & pending & pending \\
+`fixed\_route` + hybrid & pending & pending & n/a & pending \\
+`supervisor` + hybrid & pending & pending & n/a & pending \\
+`full\_system` & pending & pending & pending & pending \\
+\hline
+\end{tabular}}
+\end{table}
+
+For `graph\_only`, the graph/path column contains program lookup accuracy,
+prerequisite-chain exactness, and shared-course F1. For the routing rows, the
+tool column includes unauthorized-tool rate and argument validity. The answer
+metrics column contains Answer Relevance, Context Recall, Context Precision,
+and Answer Correctness where a generated answer exists.
+
+\subsection{What the results do not show}
+The repository does not yet contain the controlled P@5/Recall@5/MRR comparison,
+the graph/tool ablation, the routing-agent comparison, or the four-metric RAGAS
+table described above. It also does not contain a
+statistically powered ablation of parent-child chunking or the Neo4j academic
+tools. Accordingly, no claim that hybrid retrieval, reranking, or multi-agent
+routing is superior is made here.

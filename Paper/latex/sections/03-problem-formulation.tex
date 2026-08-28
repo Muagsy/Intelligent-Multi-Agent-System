@@ -1,28 +1,29 @@
 \section{Problem Formulation}
 \label{sec:problem}
 
-Let a query be
-\begin{equation}
-q=(x,\ell,\mathcal{C},\mathcal{A},t),
-\end{equation}
-where $x$ is the question, $\ell\in\{\mathrm{vi},\mathrm{en}\}$ is the
-language, $\mathcal{C}$ is the category set, $\mathcal{A}$ is an optional
-audience constraint, and $t$ is the answer date. The corpus contains versioned
-documents $D$, chunks $E$, organizations $O$, categories $C$, entities $V$,
-and reviewed facts $F$.
+Let a request be $q=(x,i,h)$, where $x$ is the user text, $i$ is the inferred
+intent, and $h$ is the bounded recent conversation history. The intent space
+contains tuition, exemption policy, exemption basis, scholarship, student
+loan, social support, academic program, academic rules, general regulation,
+calculation, both-fee, and other categories. A routing decision additionally
+stores an optional academic year and whether it came from the original query
+or a validated rewrite.
 
-An evidence chunk is admissible only if
+Each document is represented by a parent section $p$ and child chunks
+$e_1,\ldots,e_m$. A retrieval result is admissible only when its metadata
+matches the selected lane. In particular, inactive records are excluded and
+actual tuition is not substituted for the exemption basis. For a lane $l$,
+the candidate set is
 \begin{equation}
 \begin{aligned}
-G(e,q)={}&I_{\mathrm{approved}} I_{\mathrm{published}}
-I_{\mathrm{latest}} I_{\mathrm{valid}}\\
-&I_{\mathrm{category}}(e,\mathcal{C})
-I_{\mathrm{audience}}(e,\mathcal{A})
-I_{\mathrm{effective}}(e,t)=1.
+\mathcal{A}_l(q)=\{e \mid{}& status(e)=active,\ domain(e)=domain_l,\\
+& content(e)=content_l,\ fee(e)=fee_l\}.
 \end{aligned}
-\label{eq:governance}
 \end{equation}
-The system must return an answer $y$ and citations $Z\subseteq E$ such that
-claims are supported by admissible evidence or by deterministic tool outputs
-bound to that evidence. When required facts are not sufficiently covered, the
-system retries within budget or abstains.
+
+The system returns an answer $y$ assembled from retrieved parent documents,
+structured catalog records, or a validated tool result. If the selected lane
+has no evidence, the answer must say so. Academic-program queries may bypass
+document retrieval and use Neo4j, while ambiguous tuition queries remain
+ambiguous until a follow-up or safe rewrite supplies the missing fee type,
+program, cohort, or training mode.

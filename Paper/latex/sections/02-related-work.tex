@@ -1,57 +1,44 @@
 \section{Related Work}
 \label{sec:related}
 
-\subsection{Retrieval-Augmented Generation}
-RAG conditions generation on retrieved evidence and can improve knowledge
-access and attribution over parametric generation alone~\cite{lewis2020rag}.
-We focus on failures caused by irrelevant, obsolete, or incomplete evidence,
-rather than treating retrieval as an ungoverned context provider.
+Retrieval-augmented generation (RAG) conditions a generator on external
+passages and is effective for knowledge-intensive tasks~\cite{lewis2020rag}.
+The CTU setting adds two operational constraints: policy documents are
+versioned and many answers contain exact values.
 
-\subsection{Lexical, Dense, and Hybrid Retrieval}
-BM25 remains a strong lexical baseline for exact identifiers and policy
-terminology~\cite{robertson2009bm25}. BGE-M3 provides multilingual dense and
-sparse representations~\cite{chen2024bgem3}. Reciprocal Rank Fusion (RRF)
-combines rankings without assuming calibrated score scales~\cite{cormack2009rrf}.
-Changing only BM25's $k_1$ and $b$ is hyperparameter optimization rather than a
-methodological contribution. Our BM25F-inspired lexical variant first
-normalizes and combines field evidence, then applies saturation once. It
-couples this score with lane-local corpus statistics and hard temporal and
-authority admission; the ablation protocol isolates its benefit from ordinary
-parameter tuning.
+BM25 remains a strong lexical baseline for identifiers and terminology
+~\cite{robertson2009bm25}. Dense multilingual embeddings handle paraphrases;
+the implementation uses a local Vietnamese bi-encoder with 768-dimensional
+vectors. Reciprocal Rank Fusion (RRF) combines ranked lists without requiring
+calibrated scores~\cite{cormack2009rrf}. The system consequently keeps BM25
+and dense scores separate, fuses ranks, then applies a cross-encoder.
 
-\subsection{Knowledge Graphs and GraphRAG}
-GraphRAG uses explicit relations to retrieve connected evidence and support
-multi-hop reasoning~\cite{edge2024graphrag}. Our graph stores document versions,
-chunks, categories, organizations, and human-validated facts. We separately
-measure lexical seed quality and expansion quality to avoid attributing lexical
-gain to graph traversal.
+GraphRAG uses explicit relations to retrieve connected evidence~\cite{edge2024graphrag}.
+Here the Neo4j projection models programs, blocks, courses, prerequisites,
+parallel courses, and responsible units. It is used primarily by the academic
+agent, while policy and financial questions use the hybrid document retriever.
+This division avoids forcing every question through graph expansion.
 
-REBot introduced CatRAG for CTU academic-regulation advising
-\cite{ma2025rebot}. It routes a query to a category subgraph, combines dense
-retrieval with graph expansion, and reports classification and response-level
-metrics. Our work treats CatRAG-style category routing as a direct baseline.
-The proposed method differs by adding LG-BM25F, versioned evidence governance,
-reviewed fact projection, deterministic entity/path routing, evidence-level
-citations, typed tools, and specialist-agent control. The comparison is designed
-to measure these additions instead of assuming they improve quality.
-
-\subsection{Agentic RAG and Tool Use}
-Reasoning-and-acting methods interleave language-model decisions with external
-actions~\cite{yao2023react}. Our agents use allow-listed typed tools, bounded
-memory, deterministic coverage checks, and auditable traces.
+ReAct-style agents interleave model decisions and tools~\cite{yao2023react}.
+Our agents are bounded: the supervisor chooses `academic`, `financial`,
+`scholarship`, or `general`; financial and scholarship agents receive one
+calculation tool each; academic agents receive allow-listed Neo4j tools; and
+the general agent receives no tools. The design is therefore closer to
+controlled orchestration than open-ended autonomous planning.
 
 \begin{table}[t]
 \centering
-\caption{Capability comparison with the closest retrieval baselines. A check
-indicates an implemented component, not empirical superiority.}
+\caption{Implemented capability comparison. A check denotes implementation,
+not empirical superiority.}
 \label{tab:related}
-\begin{tabular}{p{2.4cm}p{1.6cm}p{2.0cm}p{4.3cm}}
+\resizebox{\linewidth}{!}{\begin{tabular}{p{2.8cm}p{2.5cm}p{6.0cm}}
 \hline
-System & Retrieval & Graph & Evidence and control \\
+System & Retrieval & Control and data support \\
 \hline
-Dense RAG & Dense & None & None \\
-REBot and CatRAG~\cite{ma2025rebot} & Dense & Category graph & Category routing \\
-\system{} & LG-BM25F and dense & Entity/path graph & Version governance, agents, tools, citations \\
+Dense RAG & Dense vectors & Passage retrieval; no typed business tools \\
+BM25 RAG & Vietnamese BM25 & Exact terms; no semantic fusion \\
+CatRAG-style system~\cite{ma2025rebot} & Dense plus category graph & Category routing and graph enrichment \\
+\system{} & BM25 + dense + reranker & Intent routing, Qdrant, PostgreSQL, Redis, Neo4j, typed tools \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}

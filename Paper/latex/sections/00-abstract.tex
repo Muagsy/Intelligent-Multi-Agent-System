@@ -1,27 +1,25 @@
 \begin{abstract}
-University administrative question answering requires more than semantic
-similarity: answers must respect document validity, organizational authority,
-temporal scope, and exact procedural or numerical rules. We present
-\system, a bilingual Vietnamese--English framework that first assigns each
-well-specified request to a specialist lane, then executes lane-aware governed
-BM25F-inspired retrieval, dense retrieval, and provenance-preserving graph
-retrieval in parallel. The lexical formulation normalizes and combines field
-evidence before a single saturation step, while lane-local corpus statistics
-and hard evidence admission preserve scope and validity. Reciprocal-rank
-fusion, governed evidence reranking, and deterministic tie-breaking produce a
-traceable top-$k$ evidence set for specialist agents with typed tools and
-bounded memory.
-PostgreSQL acts as the authoritative store, while Qdrant and Neo4j are
-rebuildable retrieval projections. Every retrieved candidate is revalidated
-against approval, publication, category, audience, and effective-date
-constraints before generation. The framework further uses exact entity
-linking, bounded fact paths, explicit version governance, and claim-linked
-evidence identifiers. We define a reproducible evaluation against standard
-BM25, dense RAG, hybrid RAG, and category-guided graph retrieval. Component ablations
-isolate lexical, dense, graph, reranking, evidence-quality, agent routing,
-clarification, and coverage-aware control. Final effect estimates are reported
-only after the bilingual benchmark and graph facts are human verified.
+University student-service questions combine exact policy terms, Vietnamese
+abbreviations, numerical calculations, cohort-specific tuition tables, and
+academic-program relationships. We present \system{}, a production-oriented
+retrieval-augmented generation system for Can Tho University that combines
+Vietnamese BM25 retrieval, dense vector search, reciprocal-rank fusion, and a
+multilingual cross-encoder reranker. A parent-child index preserves document
+context: approximately 400-character child chunks are searched while up to
+2,800-character parent sections are supplied to the language model. Metadata
+filters separate actual tuition, exemption bases, exemption policies,
+scholarships, student loans, social support, and academic regulations.
 
-\keywords{Retrieval-augmented generation \and GraphRAG \and agentic AI
-\and evidence provenance \and bilingual question answering}
+An intent-aware LangGraph supervisor rewrites only underspecified follow-ups
+and routes requests to academic, financial, scholarship, or general agents.
+Neo4j tools answer program and prerequisite questions; typed tools calculate
+tuition reductions and scholarship eligibility. PostgreSQL stores parent
+documents and long-term chat history, Redis stores the recent session buffer,
+and Qdrant stores the rebuildable vector projection. The current benchmark is
+a Vietnamese 100-question dataset. Its latest recorded run achieved 91/100
+LLM-judged passes (81.35\% mean score); financial tool experiments achieved
+29/30 end-to-end passes. These measurements are reported as system evidence,
+not as a claim of superiority over an unreplicated baseline.
+\keywords{retrieval-augmented generation \and hybrid retrieval \and BM25
+\and reranking \and tool use \and university chatbot}
 \end{abstract}

@@ -1,112 +1,89 @@
 \section{Experimental Setup}
 \label{sec:experiments}
 
-\subsection{Corpus and Benchmark Construction}
-Report document, version, chunk, category, organization, and validated-fact
-counts after the final ingest. People verify every question in both languages.
-The test set is balanced by category; each question has a date, source document,
-and required facts. Draft questions are development data and must not enter
-paper results.
-All corpus statistics are generated from one frozen database snapshot so that
-the narrative, tables, retrieval indices, and graph projection cannot report
-different counts.
+\subsection{Corpus and evaluation artifacts}
+The repository contains 50 Markdown policy and tuition documents under
+`data/markdown` and 114 academic-program Markdown files under
+`data/markdown\_graph`. The active Qdrant collection used by the reranker
+experiment contained 1,303 points. The primary chat dataset has 100 Vietnamese
+questions, balanced across four groups: exemption and social support, tuition,
+student loans, and scholarships (25 questions each). Expected answers and
+source filenames are stored with the dataset.
 
-Two frozen CT239H test files are reserved for evaluation: 100 retrieval
-questions with document/version and answer-span relevance labels, and 50
-end-to-end questions with reference facts and expected behavior. The latter
-contains 40 answerable and 10 unanswerable cases. Neither file is used to select
-BM25 parameters, field weights, prompts, or fusion depth. The existing draft
-question queue is development-only. Because the current frozen files are
-Vietnamese, an independently human-verified English split is required before
-claiming bilingual empirical superiority.
+The reported chat evaluation used an LLM judge with a pass threshold of 0.55.
+The latest 100-question run recorded 91 passes, an 81.35\% mean score, and no
+HTTP/API errors. Because this is a repository evaluation rather than a blinded
+human study, it is reported as an implementation result and not as a
+generalizable accuracy estimate.
 
-\begin{table}[t]
-\centering
-\caption{Final corpus and benchmark statistics. Dashes denote values that must
-be generated from the frozen database snapshot before submission.}
-\label{tab:dataset}
-\begin{tabular}{lr}
-\hline
-Item & Count \\
-\hline
-Approved documents & -- \\
-Chunks & -- \\
-Validated graph facts & -- \\
-Categories & -- \\
-Vietnamese questions & -- \\
-English questions & -- \\
-Frozen retrieval questions & 100 \\
-Frozen end-to-end questions & 50 \\
-Unanswerable end-to-end questions & 10 \\
-Multi-hop questions & -- \\
-\hline
-\end{tabular}
-\end{table}
+\subsection{Tool-calling experiment}
+The tool dataset contains ten cases each for structured tuition lookup,
+scholarship calculation, and tuition-reduction calculation. The experiment
+checks path/tool selection, argument validity, result correctness, and
+end-to-end case success. Selection passed 30/30, arguments 29/30, results
+30/30, and end-to-end cases 29/30.
 
-\subsection{Baselines and Ablations}
-Evaluate BM25-only, dense-only, hybrid RRF, graph-only, and M0--M4. We also
-reproduce a CatRAG baseline with dense retrieval and category graph
-search~\cite{ma2025rebot}. The component ablations are: no graph, no
-reranker, no soft tie-break, full-text seed
-only, expanded graph only, no evidence-quality scoring, and no coverage retry.
-Use identical governance filters and candidate budgets where applicable.
+\subsection{Reranker experiment}
+The A/B test used the same 100-question dataset. The evaluated collection alias
+was
+\[
+\texttt{ctu\_scholarship\_docs\_current}.
+\]
+Eighty questions used RAG retrieval and twenty
+used an exact tuition-catalog bypass. On the 80 active questions, the expected
+source appeared in the returned documents for all three variants: plain
+cross-encoder, tie-break tolerance 0.05, and tie-break tolerance 0.02. Mean
+expected-source rank was 1.18, 1.27, and 1.24, respectively. Thus the test
+demonstrates stable source coverage, not a measured quality gain from the
+tie-break.
 
-\begin{table}[b]
-\centering
-\caption{Required lexical ablation. Each row adds exactly one design choice;
-test questions remain untouched during model selection.}
-\label{tab:bm25-ablation}
-\begin{tabular}{p{0.10\textwidth}p{0.50\textwidth}p{0.27\textwidth}}
-\hline
-ID & Lexical variant & Isolated factor \\
-\hline
-B0 & Default global BM25 & Reference implementation \\
-B1 & B0 with development-tuned $k_1,b$ & Parameter tuning only \\
-B2 & B1 with $\mathcal{A}_\lambda(q)$ & Hard admission \\
-B3 & B2 with $\widetilde f_\lambda$, $\alpha_j$, and $b_j$ & Combine, then saturate \\
-B4 & B3 with $\mathrm{IDF}_\lambda$ and $\overline L_{j,\lambda}$ & Lane-local statistics \\
-\hline
-\end{tabular}
-\end{table}
+\subsection{Additional retrieval and answer-quality metrics}
+The next evaluation will isolate the retrieval paths already present in
+`AdvancedChunkingEngine`: `dense\_only`, `sparse\_only` (BM25),
+`hybrid\_rrf`, and `hybrid\_rrf\_rerank` with the production cross-encoder.
+The current online path is the last variant; the first three are controlled
+ablation modes that must disable the other branch or reranker in the evaluation
+runner. For each document-retrieval configuration we will report precision at
+five, Recall at five, and mean reciprocal rank:
+\begin{equation}
+\begin{aligned}
+P@5&=\frac{|Rel\cap Top_5|}{5},\qquad
+Recall@5=\frac{|Rel\cap Top_5|}{|Rel|},\\
+MRR&=\frac{1}{N}\sum_{q=1}^{N}\frac{1}{rank_q^{first}}.
+\end{aligned}
+\end{equation}
+Here $Rel$ is the set of human-labelled relevant sources and
+$rank_q^{first}$ is the rank of the first relevant result for query $q$.
 
-B0--B4 are evaluated as lexical-only retrievers. The winning development
-configuration is then evaluated in dense RRF and triple-retrieval pipelines.
-Main results use the lane predicted by the runtime router. An oracle-lane run is
-reported only as a diagnostic upper bound, never as the main system score.
-Global parameters are selected by a prespecified development grid; no test-set
-retuning or per-lane supervised tuning is allowed.
+End-to-end answer quality will be evaluated with RAGAS-style LLM-as-a-judge
+scores: Answer Relevance, Context Recall, Context Precision, and Answer
+Correctness. The repository already provides `evaluate\_ragas.py` and
+`score\_ragas.py` for these measures. We will use the same question, answer,
+context, and ground-truth records for all retrieval configurations, report the
+mean and per-domain support count, and retain failed or missing scores instead
+of converting them to successful cases. The four metric values shown in the
+planned result table remain pending until this run is completed.
 
-For a fair predecessor comparison, CatRAG-style retrieval uses the same frozen
-corpus, embedding model, candidate budget, generator, and evaluation questions
-as \system. Only routing and retrieval differ. The predecessor's reported F1
-score is not reused as an answer-quality baseline because its task definition
-and evaluation protocol differ.
+\subsection{Graph and agent ablations}
+Graph and orchestration are evaluated separately from document retrieval. The
+academic route uses Neo4j tools for program lookup, prerequisite chains, shared
+courses, and reverse course lookup; it does not return Qdrant or BM25 passages.
+The planned graph evaluation therefore reports program lookup accuracy,
+prerequisite-chain exactness, shared-course set F1, and tool-call validity.
+The routing evaluation compares a fixed route with the supervisor route and
+reports intent accuracy, selected-agent accuracy, unauthorized-tool rate, and
+end-to-end answer metrics. The final full-system row combines hybrid retrieval,
+reranking, supervisor routing, specialist agents, memory, and typed tools.
 
-\subsection{Metrics}
-Retrieval metrics include Hits@$k$, Recall@$k$, MRR, and nDCG@$k$. Graph
-diagnostics include seed precision, expansion precision, entity-path hit rate,
-and noise amplification rate. Agent evaluation includes routing/category
-accuracy, evidence coverage, citation precision/recall, reference-answer token
-F1, tool precision/recall, unauthorized-tool rate, success rate, latency, and
-token cost. Report results by language, category, and question complexity with
-confidence intervals or paired bootstrap tests.
-For B0--B4, report per-query deltas in Hits@1, Recall@3, MRR@10, nDCG@10, and
-latency, with 95\% paired-bootstrap confidence intervals. Also report results by
-query type, especially exact identifiers, tables, semantic paraphrases, and
-temporal questions. The claim is accepted only if B4 improves B1 and B2 on the
-frozen test without an unacceptable latency regression.
+All graph, routing, and full-system result cells remain `pending` until the
+corresponding controlled runs are executed. This prevents a document-retrieval
+metric from being incorrectly interpreted as evidence for graph or agent
+quality.
 
-Answer correctness is evaluated separately from intent classification. A high
-routing F1 score is therefore not interpreted as evidence that an answer is
-correct, complete, current, or citation-grounded.
-
-\subsection{Reproducibility}
-Record model identifiers, prompts, embedding dimension, index configuration,
-RRF depth, reranker weights, graph path weights, random seeds, hardware, and
-software versions. Preserve per-query ranks, raw source scores, graph reasons,
-trace IDs, failures, and ablation identifiers. Exclude gold category and
-temporal labels from agent inputs.
-For every lexical run, additionally record tokenizer, accent folding, stopword
-set, $k_1$, all $b_j$ and $\alpha_j$, lane document counts, $N_\lambda$,
-$n_\lambda(w)$, average field lengths, index checksum, predicted lane, and
-query-level ranked chunk IDs.
+The existing implementation metrics are pass rate, mean judge score, source
+hit, expected-source rank, selection/argument/result accuracy, and end-to-end
+tool success. Reproduction requires the dataset snapshot, Qdrant collection,
+BM25 manifest, model identifiers, reranker tolerance, environment variables,
+and exact log file. The current generator is Gemini `gemini-3.5-flash-lite`;
+the rewrite model is `gemini-3.1-flash-lite` with temperature 0.0. Docker
+services are Qdrant 1.18.1, Redis 7, PostgreSQL 15, and Neo4j 5.20.

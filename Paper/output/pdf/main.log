@@ -237,27 +237,27 @@ File: l3backend-xetex.def 2022-02-07 L3 backend support: XeTeX
 ) (main.aux)
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 8.
-LaTeX Font Info:    Trying to load font information for TS1+cmr on input line 8
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 9.
+LaTeX Font Info:    Trying to load font information for TS1+cmr on input line 9
 .
  (ts1cmr.fd
 File: ts1cmr.fd 2019/12/16 v2.5j Standard LaTeX font definitions
 )
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
 LaTeX Font Info:    Trying to load font information for U+msa on input line 18.
 
  (umsa.fd
@@ -267,63 +267,50 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 18.
 
  (umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-) (sections/00-abstract) (sections/01-introduction [1
+) (sections/00-abstract
+Underfull \hbox (badness 1127) in paragraph at lines 2--12
+\TU/lmr/m/n/9 policies, scholarships, student loans, social support, and academ
+ic
+ []
 
-])
-(sections/02-related-work [2]
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]\TU/lmr/m/n/9 REBot and
+) (sections/01-introduction [1
+
+]) (sections/02-related-work
+Underfull \hbox (badness 10000) in paragraph at lines 43--43
+[]\TU/lmr/m/n/9 Vietnamese
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]\TU/lmr/m/n/9 Category
+Underfull \hbox (badness 1789) in paragraph at lines 43--43
+[]\TU/lmr/m/n/9 CatRAG-style sys-
+ []
+
+) (sections/03-problem-formulation [2]) (sections/04-architecture [3]
+Underfull \hbox (badness 10000) in paragraph at lines 55--55
+[]\TU/lmr/m/n/9 ‘BAAI/bge-reranker-v2-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 54--54
-[]\TU/lmr/m/sc/9 EA-
+Underfull \hbox (badness 6944) in paragraph at lines 55--55
+[]\TU/lmr/m/n/9 Cross-encoder reranking; date tie-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 54--54
-[]\TU/lmr/m/n/9 LG-
+Underfull \hbox (badness 10000) in paragraph at lines 55--55
+[]\TU/lmr/m/n/9 Gemini ‘gemini-3.5-
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 54--54
-\TU/lmr/m/n/9 BM25F
+) (sections/05-method [4]) (sections/06-experimental-setup [5]
+Underfull \hbox (badness 2689) in paragraph at lines 5--12
+\TU/lmr/m/n/10 der ‘data/markdown‘ and 114 academic-program Markdown files unde
+r
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 54--54
-[]\TU/lmr/m/n/9 Entity/path
+[6]) (sections/07-results [7]
+Underfull \hbox (badness 10000) in paragraph at lines 75--75
+[]\TU/lmr/m/n/9 Sparse-only
  []
 
-
-Underfull \hbox (badness 4752) in paragraph at lines 54--55
-[]\TU/lmr/m/n/9 Version governance, agents,
- []
-
-) (sections/03-problem-formulation [3]) (sections/04-architecture
-File: figures/system-architecture.png Graphic file (type bmp)
-<figures/system-architecture.png>
- [4]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [5]
-(tables/variants
-Underfull \hbox (badness 10000) in paragraph at lines 10--11
-[]\TU/lmr/m/n/9 Direct predecessor
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 13--14
-[]\TU/lmr/m/n/9 Isolate rout-
- []
-
-)) (sections/05-method [6] [7] [8] [9]) (sections/06-experimental-setup
-[10] [11]) (sections/07-results (tables/main-results) [12] [13])
-(sections/08-discussion) (sections/09-conclusion) (main.bbl [14]) [15]
-(main.aux) )
-Output written on main.xdv (15 pages, 313112 bytes).
+[8]) (sections/08-discussion [9]) (sections/09-conclusion) (main.bbl [10])
+[11] (main.aux) )
+Output written on main.xdv (11 pages, 253900 bytes).

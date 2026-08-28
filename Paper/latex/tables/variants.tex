@@ -1,18 +1,17 @@
 \begin{table}[t]
 \centering
-\caption{Cumulative experimental variants. Status labels describe the current
-implementation, not final empirical evidence.}
+\caption{Implemented online variants and their intended role.}
 \label{tab:variants}
-\begin{tabular}{p{0.11\textwidth}p{0.49\textwidth}p{0.27\textwidth}}
+\resizebox{\linewidth}{!}{\begin{tabular}{p{2.0cm}p{5.0cm}p{4.5cm}}
 \hline
-Variant & Components & Purpose \\
+Variant & Components & Role \\
 \hline
-P0 & CatRAG-style dense + category graph & Direct predecessor baseline \\
-M0 & Selected LG-BM25F + dense BGE-M3 + RRF & Strong non-graph baseline \\
-M1 & M0 + Neo4j GraphRAG & Isolate graph contribution \\
-M2 & M1 + orchestrator and four lane agents & Isolate routing/workflow \\
-M3 & M2 + evidence-quality and coverage assessment & Isolate evidence awareness \\
-M4 & M3 + coverage-aware retry and triple retrieval & Full agentic system \\
+B & BM25s + PyVi & Exact lexical retrieval \\
+D & Qdrant dense vectors & Semantic retrieval \\
+H & B + D + RRF & Hybrid parent retrieval \\
+R & H + BGE cross-encoder & Second-stage reranking \\
+A & R + LangGraph agents & Intent-aware orchestration \\
+T & A + typed tools / Neo4j & Calculations and academic relations \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}

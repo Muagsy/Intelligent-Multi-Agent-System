@@ -1,21 +1,30 @@
 \section{Discussion, Limitations, and Responsible Use}
 \label{sec:discussion}
 
-Interpret each result against the corresponding research question. In
-particular, distinguish graph traversal gain from Neo4j full-text seed gain and
-discuss cases where BM25 remains preferable. Analyze failures caused by
-ambiguous categories, obsolete versions, missing validated facts, noisy graph
-seeds, incomplete procedures, wrong tool inputs, and unsupported citations.
+The implementation results show a useful but uneven system. Exemption and
+social-support questions were strongest in the latest run, while student-loan
+questions were weakest. This pattern is consistent with a corpus containing
+highly structured policy phrases and several overlapping loan regulations, but
+the log does not prove the cause. The reranker experiment shows that a temporal
+tie-break can preserve source coverage, yet its mean rank was worse than plain
+cross-encoder scoring on this sample.
 
-The current study is institution-specific, has limited English coverage, and
-depends on human review of document metadata and extracted graph facts. Lexical
-citation guards do not constitute semantic entailment. Live web evidence may
-change and therefore requires URL, fetch time, publication time, and content
-hashes. No student-specific data should be retained without explicit consent
-and an approved retention policy. The system is decision support, not a policy
-authority; high-impact answers should expose sources, dates, and uncertainty.
+The design separates retrieval from deterministic business logic. The tuition
+catalog bypass is appropriate for exact program/cohort lookups; the hybrid
+retriever supplies explanatory policy context; and tools perform arithmetic
+after the model selects validated inputs. Neo4j is valuable for prerequisite
+and shared-course relations, but it should not be described as replacing the
+document RAG path for financial or policy questions.
 
-Threats to validity include dataset leakage, oracle metadata supplied during
-evaluation, small category strata, correlated document versions, incomplete
-gold evidence, model non-determinism, and service-dependent latency. Report the
-mitigation used for each threat in the final manuscript.
+Important limitations remain. The main chat benchmark is Vietnamese only and
+uses an LLM judge. Source-hit ranking is not answer faithfulness, and no paired
+human adjudication or confidence interval is available. The corpus contains
+multiple versions and inactive records, so metadata quality directly affects
+retrieval. Live OCR, Gemini, Qdrant, Redis, PostgreSQL, and Neo4j services add
+operational failure modes. The rewrite guard is heuristic and the current
+session memory is bounded by list length rather than a learned memory policy.
+
+The assistant is decision support, not the final authority for academic or
+financial decisions. Responses should expose the source document and relevant
+year where available. Student records, credentials, and personal identifiers
+must not enter evaluation traces without consent and retention controls.

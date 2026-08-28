@@ -1,76 +1,56 @@
 \section{System Architecture}
 \label{sec:architecture}
 
-Figure~\ref{fig:system-architecture} organizes the online workflow into five
-stages. The framework preserves CatRAG's useful separation between routing and
-hybrid retrieval~\cite{ma2025rebot}, but replaces a category-only graph decision
-with a governed agent workflow. The router first applies an ambiguity gate. A
-sufficiently specified question is assigned to one specialist lane, whose
-category, audience, temporal, and tool-policy constraints form one retrieval
-scope shared by all three retrievers. A question that remains ambiguous after
-bounded context resolution is clarified before any retrieval is executed.
-
-Within the selected scope, dense, LG-BM25F, and GraphRAG searches run concurrently.
-Their candidates are normalized to a common evidence contract, unioned,
-deduplicated by chunk identifier, and fused by reciprocal rank. PostgreSQL then
-hydrates each candidate and enforces version governance. A content reranker,
-evidence-quality score, and deterministic soft tie-break produce the governed
-top-$k$. Only this set and successful evidence-bound tool outputs enter the
-generation context; unknown evidence identifiers are rejected.
-
+The online request path is a LangGraph state machine:
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/system-architecture.png}
-\caption{Five-stage architecture of \system. A specialist lane defines a
-shared retrieval and tool-policy scope; dense, LG-BM25F, and GraphRAG searches run
-in parallel; governed evidence is fused, reranked, and passed to an
-evidence-bound agent workflow before citation-validated generation.}
-\label{fig:system-architecture}
+\small
+\begin{tabular}{c}
+User query $\rightarrow$ Redis history $\rightarrow$ supervisor rewrite and routing\\[2pt]
+$\downarrow$\\[-2pt]
+\resizebox{0.95\linewidth}{!}{\begin{tabular}{cccc}
+Academic agent & Financial agent & Scholarship agent & General agent\\
+Neo4j tools & Hybrid RAG + tuition tools & Hybrid RAG + scholarship tool & Hybrid RAG
+\end{tabular}}\\[2pt]
+$\downarrow$\\[-2pt]
+Grounded response $\rightarrow$ Redis session buffer $+$ PostgreSQL long-term history
+\end{tabular}
+\caption{CTU-Chat online orchestration path.}
+\label{fig:architecture}
 \end{figure}
 
-\subsection{Authoritative and Derived Stores}
-PostgreSQL is the system of record for documents, versions, chunks, categories,
-organizations, assets, ingestion runs, graph-fact review, and agent traces.
-Qdrant stores rebuildable fielded sparse and BGE-M3 dense projections. Neo4j stores
-a rebuildable evidence graph. Cloudflare R2 preserves source objects, but is not
-the retrieval authority. Candidate results from either projection are hydrated
-and checked by Eq.~\eqref{eq:governance} before generation.
+The supervisor first checks whether the deterministic classifier can settle the
+request. Only queries classified as `other` or `ambiguous\_tuition` are sent to
+the rewrite model. The candidate rewrite is accepted only if it preserves the
+business intent and does not introduce unsupported entities, numbers, or
+conditions. A structured route then selects one of four agents. Academic
+program questions go directly to the academic ReAct agent; other lanes execute
+hybrid retrieval before the specialist agent.
 
-\subsection{Evidence Graph}
-Define the governed evidence graph as
-\begin{equation}
-\mathcal{G}=(\mathcal{V},\mathcal{E},\tau,\pi),
-\end{equation}
-where $\tau$ assigns node and relation types and $\pi$ stores provenance,
-review status, validity interval, and source-chunk identifiers. Its node set
-contains documents, versions, chunks, categories, organizations, entities, and
-reviewed facts. Its typed edges form the paths
-\begin{align*}
-D &\xrightarrow{\mathrm{HAS\_VERSION}} D_v
-\xrightarrow{\mathrm{HAS\_CHUNK}} e,\\
-D_v &\xrightarrow{\mathrm{IN\_CATEGORY}} C,\\
-D_v &\xrightarrow{\mathrm{ASSOCIATED\_WITH}} O,\\
-V_s &\xrightarrow{\mathrm{SUBJECT\_OF}} F
-\xrightarrow{\mathrm{OBJECT}} V_o,\\
-F &\xrightarrow{\mathrm{SUPPORTED\_BY}} e.
-\end{align*}
-PostgreSQL stores extracted facts in a candidate state. Only facts that pass
-human review and enter the validated state are projected into Neo4j.
+The data path is separated from the authority path. PostgreSQL stores users,
+chat history, parent documents, and document metadata. Qdrant stores 768-
+dimensional child vectors. A persisted BM25s snapshot stores child records and
+parent IDs. Neo4j stores the academic-program graph. Redis keeps the recent
+session buffer; the API reads the latest five messages and trims the list to
+the latest fifty entries. All projections can be rebuilt from source documents
+and structured data.
 
-\subsection{Specialist Agents}
-Before routing, a deterministic ambiguity gate either resolves a short follow-up
-against one bounded prior user turn or returns a domain-specific clarification
-question without retrieval. An orchestrator then delegates each sufficiently
-specified request to one primary agent: Academic Affairs
-and Regulations, Training Programs, Courses and Subjects, or Guides and
-Procedures. Each agent owns a domain policy, tool allow-list, namespaced working
-memory, coverage policy, retry budget, and workflow trace. Cross-lane handoff is
-reported only after its transfer contract is implemented and evaluated.
-
-The selected lane is therefore not merely a prompt label. It is an executable
-contract coupling retrieval filters, required-fact coverage, permitted tools,
-memory namespace, and trace ownership. Tools may issue additional governed
-knowledge queries, but their outputs are included only after successful typed
-validation and evidence-ID checks.
-
-\input{tables/variants}
+\begin{table}[t]
+\centering
+\caption{Runtime components and implemented responsibility.}
+\label{tab:components}
+\resizebox{\linewidth}{!}{\begin{tabular}{p{3.0cm}p{3.5cm}p{5.5cm}}
+\hline
+Component & Implementation & Responsibility \\
+\hline
+API & FastAPI & Authenticated `/chat`, upload, and history endpoints \\
+Dense index & Qdrant, cosine distance & Child-vector retrieval; 768 dimensions \\
+Lexical index & BM25s + PyVi & Vietnamese tokenization and sparse retrieval \\
+Reranker & `BAAI/bge-reranker-v2-m3` & Cross-encoder reranking; date tie-break within tolerance \\
+Document store & PostgreSQL & Parent content, metadata, users, and long-term history \\
+Graph & Neo4j 5.20 & Programs, courses, prerequisites, and graph tools \\
+Session store & Redis 7 & Recent conversation buffer \\
+Generator & Gemini `gemini-3.5-flash-lite` & Supervisor and specialist generation \\
+\hline
+\end{tabular}}
+\end{table}

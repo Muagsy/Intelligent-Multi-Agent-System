@@ -1,45 +1,16 @@
 \begin{table}[t]
 \centering
-\caption{Main results on the human-verified test set. Values remain blank until
-the frozen benchmark is executed. Best statistically supported result should be
-bold; second best may be underlined.}
-\label{tab:main-results}
-\begin{tabular}{|l|c|c|c|}
+\caption{Summary of recorded system evidence; `--' denotes a metric not
+implemented in the current evaluation logs.}
+\label{tab:summary}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcc}
 \hline
-System & Hits@1 & Recall@3 & MRR \\
+Metric & Value & Source \\
 \hline
-BM25 only & -- & -- & -- \\
-Tuned BM25 & -- & -- & -- \\
-Governed BM25 & -- & -- & -- \\
-LG-BM25F (proposed) & -- & -- & -- \\
-Dense only & -- & -- & -- \\
-CatRAG-style & -- & -- & -- \\
-M0 Hybrid & -- & -- & -- \\
-M1 GraphRAG & -- & -- & -- \\
-M2 Agents & -- & -- & -- \\
-M3 Evidence-aware & -- & -- & -- \\
-M4 Full system & -- & -- & -- \\
+Chat pass rate & 91/100 & 2026-07-31 evaluation \\
+Mean chat judge score & 81.35\% & 2026-07-31 evaluation \\
+Tool end-to-end pass & 29/30 & 2026-08-13 experiment \\
+Reranker expected-source hit & 80/80 & 2026-08-16 A/B test \\
 \hline
-\end{tabular}
-\end{table}
-
-\begin{table}[t]
-\centering
-\caption{Answer, citation, coverage, and efficiency results.}
-\label{tab:answer-results}
-\begin{tabular}{|l|c|c|c|c|}
-\hline
-System & Answer F1 & Citation P & Coverage & Latency \\
-\hline
-BM25 only & -- & -- & -- & -- \\
-LG-BM25F (proposed) & -- & -- & -- & -- \\
-Dense only & -- & -- & -- & -- \\
-CatRAG-style & -- & -- & -- & -- \\
-M0 Hybrid & -- & -- & -- & -- \\
-M1 GraphRAG & -- & -- & -- & -- \\
-M2 Agents & -- & -- & -- & -- \\
-M3 Evidence-aware & -- & -- & -- & -- \\
-M4 Full system & -- & -- & -- & -- \\
-\hline
-\end{tabular}
+\end{tabular}}
 \end{table}

@@ -1,17 +1,17 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-This study presented \system, a governed bilingual framework combining lexical,
-dense, and graph retrieval with provenance-aware evidence assessment, typed
-tools, bounded memory, and specialist-agent workflows. The design extends
-category-guided CatRAG with version governance, lane-aware governed
-BM25F-inspired retrieval,
-query-aware graph retrieval, citation control, and typed agent tools. The
-lexical formulation is a methodological contribution only if its B0--B4
-ablation separates gains from ordinary parameter tuning on the frozen test.
-These are architectural
-contributions rather than evidence of empirical superiority; comparative
-claims remain conditional on the frozen benchmark and reproduced CatRAG-style
-baseline. Future work should validate the
-approach across institutions, strengthen claim-level citation verification, and
-evaluate entity-first graph seeding under a larger reviewed fact set.
+We documented CTU-Chat, a university student-service assistant that combines
+Vietnamese BM25, dense Qdrant retrieval, RRF, parent-child context recovery,
+cross-encoder reranking, intent routing, Neo4j academic tools, and typed
+financial calculations. The latest repository evaluations recorded 91/100
+LLM-judged chat passes and 29/30 end-to-end tool cases. Reranker A/B tests
+maintained 100\% expected-source coverage on 80 RAG-active questions, but did
+not demonstrate a tie-break gain.
+
+The central engineering lesson is separation of concerns: exact catalog
+lookups and arithmetic belong to structured components, semantic and lexical
+retrieval complement one another, and graph queries should be used where the
+question is relational. A frozen bilingual benchmark, human evaluation,
+paired retrieval ablations, and versioned latency measurements are required
+before making stronger comparative claims.
