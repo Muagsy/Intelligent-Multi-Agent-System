@@ -89,9 +89,6 @@ model, prompt configuration, failed-case count, and per-domain sample size.
 Variant & Route accuracy & Tool validity & Graph/path metric & Answer metrics \\
 \hline
 `graph\_only` & n/a & pending & pending & pending \\
-`tuition\_graph\_only` & n/a & pending & pending & pending \\
-`catalog\_fallback\_only` & n/a & pending & pending & pending \\
-`graph\_first\_financial` & pending & pending & pending & pending \\
 `fixed\_route` + hybrid & pending & pending & n/a & pending \\
 `supervisor` + hybrid & pending & pending & n/a & pending \\
 `full\_system` & pending & pending & pending & pending \\
@@ -100,13 +97,10 @@ Variant & Route accuracy & Tool validity & Graph/path metric & Answer metrics \\
 \end{table}
 
 For `graph\_only`, the graph/path column contains program lookup accuracy,
-prerequisite-chain exactness, and shared-course F1. For
-`tuition\_graph\_only`, it contains fee lookup and policy lookup accuracy;
-`catalog\_fallback\_only` measures the JSON fallback under graph misses; and
-`graph\_first\_financial` evaluates the current financial tool path. For the
-routing rows, the tool column includes unauthorized-tool rate and argument
-validity. The answer metrics column contains Answer Relevance, Context Recall,
-Context Precision, and Answer Correctness where a generated answer exists.
+prerequisite-chain exactness, and shared-course F1. For the routing rows, the
+tool column includes unauthorized-tool rate and argument validity. The answer
+metrics column contains Answer Relevance, Context Recall, Context Precision,
+and Answer Correctness where a generated answer exists.
 
 \subsection{What the results do not show}
 The repository does not yet contain the controlled P@5/Recall@5/MRR comparison,
