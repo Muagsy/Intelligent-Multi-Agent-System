@@ -10,7 +10,7 @@ User query $\rightarrow$ Redis history $\rightarrow$ supervisor rewrite and rout
 $\downarrow$\\[-2pt]
 \resizebox{0.95\linewidth}{!}{\begin{tabular}{cccc}
 Academic agent & Financial agent & Scholarship agent & General agent\\
-Neo4j tools & Hybrid RAG + tuition tools & Hybrid RAG + scholarship tool & Hybrid RAG
+Neo4j tools & Hybrid RAG + graph tuition tools & Hybrid RAG + scholarship tool & Hybrid RAG
 \end{tabular}}\\[2pt]
 $\downarrow$\\[-2pt]
 Grounded response $\rightarrow$ Redis session buffer $+$ PostgreSQL long-term history
@@ -30,10 +30,12 @@ hybrid retrieval before the specialist agent.
 The data path is separated from the authority path. PostgreSQL stores users,
 chat history, parent documents, and document metadata. Qdrant stores 768-
 dimensional child vectors. A persisted BM25s snapshot stores child records and
-parent IDs. Neo4j stores the academic-program graph. Redis keeps the recent
-session buffer; the API reads the latest five messages and trims the list to
-the latest fifty entries. All projections can be rebuilt from source documents
-and structured data.
+parent IDs. Neo4j stores the academic-program graph and tuition projection.
+`TuitionFee` nodes connect to programs through `HAS\_TUITION` and to
+`TuitionPolicy` nodes through `GOVERNED\_BY`. Redis keeps the recent session
+buffer; the API reads the latest five messages and trims the list to the latest
+fifty entries. All projections can be rebuilt from source documents and
+structured data.
 
 \begin{table}[t]
 \centering
@@ -48,7 +50,7 @@ Dense index & Qdrant, cosine distance & Child-vector retrieval; 768 dimensions \
 Lexical index & BM25s + PyVi & Vietnamese tokenization and sparse retrieval \\
 Reranker & `BAAI/bge-reranker-v2-m3` & Cross-encoder reranking; date tie-break within tolerance \\
 Document store & PostgreSQL & Parent content, metadata, users, and long-term history \\
-Graph & Neo4j 5.20 & Programs, courses, prerequisites, and graph tools \\
+Graph & Neo4j 5.20 & Programs, courses, prerequisites, tuition fees/policies, and graph tools \\
 Session store & Redis 7 & Recent conversation buffer \\
 Generator & Gemini `gemini-3.5-flash-lite` & Supervisor and specialist generation \\
 \hline

@@ -12,10 +12,6 @@ Evaluation & Numerator/denominator & Result & Interpretation \\
 Chat judge pass rate & 91/100 & 91.00\% & Latest 100-question run \\
 Chat mean judge score & -- & 81.35\% & Judge score, not exact accuracy \\
 Chat API errors & 0/100 & 0 & HTTP/API layer \\
-Tool path selection & 30/30 & 100.00\% & Three tool families \\
-Tool argument validity & 29/30 & 96.67\% & One argument mismatch \\
-Tool result correctness & 30/30 & 100.00\% & Deterministic checks \\
-Tool end-to-end cases & 29/30 & 96.67\% & Isolated sessions \\
 Reranker source hit & 80/80 & 100.00\% & Each of three variants \\
 \hline
 \end{tabular}}
@@ -36,11 +32,10 @@ tie-break tolerances. Plain scoring had the best mean expected-source rank
 changed some ordering but did not improve source-hit coverage in this test.
 
 \subsection{Tool behavior}
-Structured tuition lookup, scholarship calculation, and tuition-reduction
-calculation all achieved 10/10 result checks. The only end-to-end failure was
-associated with argument selection in the scholarship group. The evidence
-supports using typed tools for arithmetic, while routing and argument
-generation remain the main error surface.
+The current graph-agent tool evaluation covers tuition lookup, tuition-policy
+lookup, and tuition-reduction calculation. Path selection, argument validity,
+result correctness, graph-to-catalog fallback, and end-to-end results remain
+pending.
 
 \subsection{Planned retrieval and RAGAS evaluation}
 Table~\ref{tab:planned-metrics} defines the additional experiment requested
@@ -94,6 +89,9 @@ model, prompt configuration, failed-case count, and per-domain sample size.
 Variant & Route accuracy & Tool validity & Graph/path metric & Answer metrics \\
 \hline
 `graph\_only` & n/a & pending & pending & pending \\
+`tuition\_graph\_only` & n/a & pending & pending & pending \\
+`catalog\_fallback\_only` & n/a & pending & pending & pending \\
+`graph\_first\_financial` & pending & pending & pending & pending \\
 `fixed\_route` + hybrid & pending & pending & n/a & pending \\
 `supervisor` + hybrid & pending & pending & n/a & pending \\
 `full\_system` & pending & pending & pending & pending \\
@@ -102,15 +100,18 @@ Variant & Route accuracy & Tool validity & Graph/path metric & Answer metrics \\
 \end{table}
 
 For `graph\_only`, the graph/path column contains program lookup accuracy,
-prerequisite-chain exactness, and shared-course F1. For the routing rows, the
-tool column includes unauthorized-tool rate and argument validity. The answer
-metrics column contains Answer Relevance, Context Recall, Context Precision,
-and Answer Correctness where a generated answer exists.
+prerequisite-chain exactness, and shared-course F1. For
+`tuition\_graph\_only`, it contains fee lookup and policy lookup accuracy;
+`catalog\_fallback\_only` measures the JSON fallback under graph misses; and
+`graph\_first\_financial` evaluates the current financial tool path. For the
+routing rows, the tool column includes unauthorized-tool rate and argument
+validity. The answer metrics column contains Answer Relevance, Context Recall,
+Context Precision, and Answer Correctness where a generated answer exists.
 
 \subsection{What the results do not show}
 The repository does not yet contain the controlled P@5/Recall@5/MRR comparison,
-the graph/tool ablation, the routing-agent comparison, or the four-metric RAGAS
-table described above. It also does not contain a
+the academic or tuition graph/tool ablations, the routing-agent comparison, or
+the four-metric RAGAS table described above. It also does not contain a
 statistically powered ablation of parent-child chunking or the Neo4j academic
 tools. Accordingly, no claim that hybrid retrieval, reranking, or multi-agent
 routing is superior is made here.

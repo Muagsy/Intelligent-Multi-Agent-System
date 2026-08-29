@@ -9,20 +9,26 @@ the log does not prove the cause. The reranker experiment shows that a temporal
 tie-break can preserve source coverage, yet its mean rank was worse than plain
 cross-encoder scoring on this sample.
 
-The design separates retrieval from deterministic business logic. The tuition
-catalog bypass is appropriate for exact program/cohort lookups; the hybrid
-retriever supplies explanatory policy context; and tools perform arithmetic
-after the model selects validated inputs. Neo4j is valuable for prerequisite
-and shared-course relations, but it should not be described as replacing the
-document RAG path for financial or policy questions.
+The design separates retrieval from deterministic business logic. The current
+financial route is graph-first: `tra\_cuu\_hoc\_phi\_graph` retrieves exact
+program/cohort fees, `tra\_cuu\_quy\_dinh\_hoc\_phi` retrieves tuition
+policies, and the validated `TuitionRateCatalog` remains a fallback. The
+hybrid retriever supplies explanatory policy context, while
+`tinh\_toan\_hoc\_phi` performs arithmetic after validated inputs are selected.
+Neo4j remains valuable for prerequisite, shared-course, and tuition-relational
+queries, but the new financial path has not yet received a dedicated
+controlled evaluation.
 
 Important limitations remain. The main chat benchmark is Vietnamese only and
 uses an LLM judge. Source-hit ranking is not answer faithfulness, and no paired
 human adjudication or confidence interval is available. The corpus contains
 multiple versions and inactive records, so metadata quality directly affects
 retrieval. Live OCR, Gemini, Qdrant, Redis, PostgreSQL, and Neo4j services add
-operational failure modes. The rewrite guard is heuristic and the current
-session memory is bounded by list length rather than a learned memory policy.
+operational failure modes. Graph-to-catalog fallback can mask missing graph
+coverage unless the source branch is logged and evaluated separately. The
+rewrite guard is heuristic and the current session memory is bounded by list
+length rather than a learned memory policy. Current tuition-tool quality
+remains pending.
 
 The assistant is decision support, not the final authority for academic or
 financial decisions. Responses should expose the source document and relevant

@@ -4,24 +4,27 @@
 \subsection{Corpus and evaluation artifacts}
 The repository contains 50 Markdown policy and tuition documents under
 `data/markdown` and 114 academic-program Markdown files under
-`data/markdown\_graph`. The active Qdrant collection used by the reranker
-experiment contained 1,303 points. The primary chat dataset has 100 Vietnamese
+`data/markdown\_graph`. Four tuition sources are also ingested into the
+Neo4j projection as fee and policy records linked to programs where available.
+The active Qdrant collection used by the reranker experiment contained 1,303
+points. The primary chat dataset has 100 Vietnamese
 questions, balanced across four groups: exemption and social support, tuition,
 student loans, and scholarships (25 questions each). Expected answers and
 source filenames are stored with the dataset.
 
 The reported chat evaluation used an LLM judge with a pass threshold of 0.55.
-The latest 100-question run recorded 91 passes, an 81.35\% mean score, and no
-HTTP/API errors. Because this is a repository evaluation rather than a blinded
-human study, it is reported as an implementation result and not as a
-generalizable accuracy estimate.
+The latest recorded 100-question run recorded 91 passes, an 81.35\% mean
+score, and no HTTP/API errors. Because this is a repository evaluation rather
+than a blinded human study, it is reported as an implementation result and not
+as a generalizable accuracy estimate.
 
 \subsection{Tool-calling experiment}
-The tool dataset contains ten cases each for structured tuition lookup,
-scholarship calculation, and tuition-reduction calculation. The experiment
-checks path/tool selection, argument validity, result correctness, and
-end-to-end case success. Selection passed 30/30, arguments 29/30, results
-30/30, and end-to-end cases 29/30.
+The tool-calling evaluation will cover the current financial tool set:
+graph-first tuition lookup, tuition-policy lookup, and tuition-reduction
+calculation. It will report path/tool selection, argument validity, result
+correctness, graph-to-catalog fallback behavior, and end-to-end case success
+under the same frozen query set. All current financial-agent tool results
+remain pending.
 
 \subsection{Reranker experiment}
 The A/B test used the same 100-question dataset. The evaluated collection alias
@@ -41,7 +44,8 @@ tie-break.
 The next evaluation will isolate the retrieval paths already present in
 `AdvancedChunkingEngine`: `dense\_only`, `sparse\_only` (BM25),
 `hybrid\_rrf`, and `hybrid\_rrf\_rerank` with the production cross-encoder.
-The current online path is the last variant; the first three are controlled
+The current document-retrieval path is the last variant; graph-first structured
+tuition lookup is an additional online step. The first three are controlled
 ablation modes that must disable the other branch or reranker in the evaluation
 runner. For each document-retrieval configuration we will report precision at
 five, Recall at five, and mean reciprocal rank:
@@ -55,9 +59,9 @@ MRR&=\frac{1}{N}\sum_{q=1}^{N}\frac{1}{rank_q^{first}}.
 Here $Rel$ is the set of human-labelled relevant sources and
 $rank_q^{first}$ is the rank of the first relevant result for query $q$.
 
-End-to-end answer quality will be evaluated with RAGAS-style LLM-as-a-judge
-scores: Answer Relevance, Context Recall, Context Precision, and Answer
-Correctness. The repository already provides `evaluate\_ragas.py` and
+End-to-end answer quality will be evaluated with four RAGAS-style scores:
+answer relevance, context recall, context precision, and answer correctness.
+The repository already provides `evaluate\_ragas.py` and
 `score\_ragas.py` for these measures. We will use the same question, answer,
 context, and ground-truth records for all retrieval configurations, report the
 mean and per-domain support count, and retain failed or missing scores instead
@@ -67,13 +71,17 @@ planned result table remain pending until this run is completed.
 \subsection{Graph and agent ablations}
 Graph and orchestration are evaluated separately from document retrieval. The
 academic route uses Neo4j tools for program lookup, prerequisite chains, shared
-courses, and reverse course lookup; it does not return Qdrant or BM25 passages.
-The planned graph evaluation therefore reports program lookup accuracy,
-prerequisite-chain exactness, shared-course set F1, and tool-call validity.
-The routing evaluation compares a fixed route with the supervisor route and
-reports intent accuracy, selected-agent accuracy, unauthorized-tool rate, and
-end-to-end answer metrics. The final full-system row combines hybrid retrieval,
-reranking, supervisor routing, specialist agents, memory, and typed tools.
+courses, and reverse course lookup; the financial route now additionally uses
+Neo4j tools for tuition fees and policies, with catalog fallback for fee
+lookup. The planned
+graph evaluation therefore reports program lookup accuracy,
+prerequisite-chain exactness, shared-course set F1, tuition lookup accuracy,
+policy lookup accuracy, and tool-call validity. The routing evaluation compares
+a fixed route with the supervisor route and reports intent accuracy,
+selected-agent accuracy, unauthorized-tool rate, and end-to-end answer
+metrics. The final full-system row combines hybrid retrieval, graph-first
+financial lookup, reranking, supervisor routing, specialist agents, memory,
+and typed tools.
 
 All graph, routing, and full-system result cells remain `pending` until the
 corresponding controlled runs are executed. This prevents a document-retrieval

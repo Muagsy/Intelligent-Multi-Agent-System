@@ -15,16 +15,19 @@ and dense scores separate, fuses ranks, then applies a cross-encoder.
 
 GraphRAG uses explicit relations to retrieve connected evidence~\cite{edge2024graphrag}.
 Here the Neo4j projection models programs, blocks, courses, prerequisites,
-parallel courses, and responsible units. It is used primarily by the academic
-agent, while policy and financial questions use the hybrid document retriever.
-This division avoids forcing every question through graph expansion.
+parallel courses, and responsible units, and now also stores tuition fees and
+tuition policies. Academic and financial agents use allow-listed graph tools;
+financial retrieval falls back to the validated tuition catalog and still uses
+hybrid document retrieval for explanatory context. This division avoids
+forcing every question through graph expansion.
 
 ReAct-style agents interleave model decisions and tools~\cite{yao2023react}.
 Our agents are bounded: the supervisor chooses `academic`, `financial`,
-`scholarship`, or `general`; financial and scholarship agents receive one
-calculation tool each; academic agents receive allow-listed Neo4j tools; and
-the general agent receives no tools. The design is therefore closer to
-controlled orchestration than open-ended autonomous planning.
+`scholarship`, or `general`; the financial agent receives graph lookup,
+policy lookup, and calculation tools; the scholarship agent receives one
+calculation tool; academic agents receive allow-listed Neo4j tools; and the
+general agent receives no tools. The design is therefore closer to controlled
+orchestration than open-ended autonomous planning.
 
 \begin{table}[t]
 \centering

@@ -22,8 +22,10 @@ the candidate set is
 \end{equation}
 
 The system returns an answer $y$ assembled from retrieved parent documents,
-structured catalog records, or a validated tool result. If the selected lane
-has no evidence, the answer must say so. Academic-program queries may bypass
-document retrieval and use Neo4j, while ambiguous tuition queries remain
+structured catalog or graph records, or a validated tool result. If the
+selected lane has no evidence, the answer must say so. Academic-program
+queries may bypass document retrieval and use Neo4j. Financial queries use
+graph-backed fee and policy lookup; fee lookup falls back to the structured
+catalog when the graph has no match. Ambiguous tuition queries remain
 ambiguous until a follow-up or safe rewrite supplies the missing fee type,
 program, cohort, or training mode.

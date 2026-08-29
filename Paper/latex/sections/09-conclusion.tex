@@ -3,11 +3,12 @@
 
 We documented CTU-Chat, a university student-service assistant that combines
 Vietnamese BM25, dense Qdrant retrieval, RRF, parent-child context recovery,
-cross-encoder reranking, intent routing, Neo4j academic tools, and typed
-financial calculations. The latest repository evaluations recorded 91/100
-LLM-judged chat passes and 29/30 end-to-end tool cases. Reranker A/B tests
-maintained 100\% expected-source coverage on 80 RAG-active questions, but did
-not demonstrate a tie-break gain.
+cross-encoder reranking, intent routing, Neo4j academic and tuition tools, and
+typed financial calculations. The latest recorded chat evaluation achieved
+91/100 LLM-judged passes. Reranker A/B tests maintained 100\% expected-source
+coverage on 80 RAG-active questions, but did not demonstrate a tie-break gain.
+The new graph-first financial route is implemented, but its controlled tool,
+fallback, routing, and answer-quality measurements remain pending.
 
 The central engineering lesson is separation of concerns: exact catalog
 lookups and arithmetic belong to structured components, semantic and lexical

@@ -12,14 +12,16 @@ scholarships, student loans, social support, and academic regulations.
 
 An intent-aware LangGraph supervisor rewrites only underspecified follow-ups
 and routes requests to academic, financial, scholarship, or general agents.
-Neo4j tools answer program and prerequisite questions; typed tools calculate
-tuition reductions and scholarship eligibility. PostgreSQL stores parent
-documents and long-term chat history, Redis stores the recent session buffer,
-and Qdrant stores the rebuildable vector projection. The current benchmark is
-a Vietnamese 100-question dataset. Its latest recorded run achieved 91/100
-LLM-judged passes (81.35\% mean score); financial tool experiments achieved
-29/30 end-to-end passes. These measurements are reported as system evidence,
-not as a claim of superiority over an unreplicated baseline.
+Neo4j tools answer program, prerequisite, and tuition-policy questions, while
+a graph-first tuition tool retrieves program/cohort fees with a validated JSON
+catalog fallback. Typed tools calculate tuition reductions and scholarship
+eligibility. PostgreSQL stores parent documents and long-term chat history,
+Redis stores the recent session buffer, and Qdrant stores the rebuildable vector
+projection. The current benchmark is a Vietnamese 100-question dataset. Its
+latest recorded run achieved 91/100 LLM-judged passes (81.35\% mean score).
+Current graph-agent, financial-tool, and routing measurements remain pending.
+All measurements are reported as system evidence, not as a claim of
+superiority over an unreplicated baseline.
 \keywords{retrieval-augmented generation \and hybrid retrieval \and BM25
 \and reranking \and tool use \and university chatbot}
 \end{abstract}

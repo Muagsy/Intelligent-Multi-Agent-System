@@ -51,15 +51,22 @@ question and the current question. A validation step rejects a rewrite that
 changes intent or adds an entity, number, bank, program, year, or condition.
 
 The LangGraph supervisor emits one of four routes. The academic route invokes
-the Neo4j ReAct agent. Financial, scholarship, and general routes run the
-hybrid document retrieval first. Context is labeled with source, academic
-year, and fee type; if a required lane is empty, the prompt tells the agent
-not to substitute another lane.
+the Neo4j ReAct agent. Financial queries first attempt graph-backed tuition
+lookup; if no fee match is found, the retrieval node falls back to
+`TuitionRateCatalog`, then all applicable hybrid document lanes are searched
+for explanatory context. Scholarship and general routes use hybrid document
+retrieval. Context is labeled with source, academic year, and fee type; if a
+required lane is empty, the prompt tells the agent not to substitute another
+lane.
 
 \subsection{Structured tools}
-The financial agent can call `tinh\_toan\_hoc\_phi`, which validates a reduction
-percentage in $[0,100]$, computes the reduction from the exemption basis, and
-clips the payable amount at zero. The scholarship agent can call
+The financial agent has three typed tools. The fee tool
+`tra\_\allowbreak{}cuu\_\allowbreak{}hoc\_\allowbreak{}phi\_\allowbreak{}graph`
+performs graph-first program/cohort lookup with a JSON catalog fallback. The
+policy tool `tra\_\allowbreak{}cuu\_\allowbreak{}quy\_\allowbreak{}dinh\_\allowbreak{}hoc\_\allowbreak{}phi`
+retrieves Neo4j tuition policies. The calculator `tinh\_\allowbreak{}toan\_\allowbreak{}hoc\_\allowbreak{}phi` validates a
+reduction percentage in $[0,100]$, computes the reduction from the exemption
+basis, and clips the payable amount at zero. The scholarship agent can call
 `tinh\_tien\_hoc\_bong`, which selects the highest eligible class from GPA and
 discipline score thresholds and reports the corresponding amount by field.
 The academic agent uses Neo4j functions for program lookup, prerequisite

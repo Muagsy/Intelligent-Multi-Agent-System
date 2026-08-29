@@ -20,14 +20,18 @@ deterministic calculations. We ask the following questions:
   structured Markdown?
   \item Does cross-encoder reranking with a temporal tie-break change source
   ranking without hiding the underlying evidence?
-  \item Does intent routing plus typed tool use improve correctness for
-  academic, tuition, scholarship, and loan requests?
+  \item Does supervisor routing with allow-listed graph and typed calculation
+  tools improve correctness for academic, tuition, scholarship, and loan
+  requests?
 \end{itemize}
 
 The contribution is an auditable end-to-end design rather than a new neural
 retriever: (1) Vietnamese BM25 with PyVi tokenization and persisted snapshots;
 (2) Qdrant dense retrieval fused with BM25 by RRF; (3) table-aware parent-child
 chunking and metadata filtering; (4) a BGE reranker with a bounded date-based
-tie-break; (5) LangGraph supervision with specialist agents and Neo4j academic
-tools; and (6) deterministic tuition and scholarship calculations with
-recorded evaluation results.
+tie-break; (5) LangGraph supervision with specialist agents and allow-listed
+Neo4j academic and tuition tools; and (6) deterministic tuition and
+scholarship calculations with recorded evaluation results. The financial
+route uses graph-first fee lookup with `TuitionRateCatalog` fallback and a
+separate graph policy lookup. New graph-agent and routing ablations remain
+pending.
